@@ -1,0 +1,1859 @@
+[
+  {
+    "application_id": "saferoute-demo",
+    "service": "travel_news",
+    "signal_type": "metric",
+    "name": "travel_news_search_duration",
+    "timestamp": "2026-12-02T08:22:00Z",
+    "value": 2.155,
+    "unit": "seconds",
+    "message": "Synthetic isolated latency spike for travel_news",
+    "trace_id": "trace-noise-0022",
+    "attributes": {
+      "environment": "testing",
+      "source": "synthetic",
+      "status": "slow",
+      "sample_type": "isolated_spike"
+    }
+  },
+  {
+    "application_id": "saferoute-demo",
+    "service": "backend",
+    "signal_type": "metric",
+    "name": "api_response_time",
+    "timestamp": "2026-12-02T08:55:00Z",
+    "value": 4.4183,
+    "unit": "seconds",
+    "message": "Synthetic backend response time is critically elevated",
+    "trace_id": "trace-0055",
+    "attributes": {
+      "environment": "testing",
+      "source": "synthetic",
+      "status": "error",
+      "sample_interval_seconds": 60,
+      "endpoint": "/plan",
+      "depends_on": [
+        "serpapi",
+        "weather",
+        "travel_news",
+        "database"
+      ]
+    }
+  },
+  {
+    "application_id": "saferoute-demo",
+    "service": "serpapi",
+    "signal_type": "metric",
+    "name": "hotel_search_duration",
+    "timestamp": "2026-12-02T08:55:00Z",
+    "value": 5.253,
+    "unit": "seconds",
+    "message": "Synthetic serpapi response time is critically elevated",
+    "trace_id": "trace-0055",
+    "attributes": {
+      "environment": "testing",
+      "source": "synthetic",
+      "status": "error",
+      "sample_interval_seconds": 60,
+      "operation": "hotel_search"
+    }
+  },
+  {
+    "application_id": "saferoute-demo",
+    "service": "backend",
+    "signal_type": "metric",
+    "name": "api_response_time",
+    "timestamp": "2026-12-02T08:56:00Z",
+    "value": 4.3674,
+    "unit": "seconds",
+    "message": "Synthetic backend response time is critically elevated",
+    "trace_id": "trace-0056",
+    "attributes": {
+      "environment": "testing",
+      "source": "synthetic",
+      "status": "error",
+      "sample_interval_seconds": 60,
+      "endpoint": "/plan",
+      "depends_on": [
+        "serpapi",
+        "weather",
+        "travel_news",
+        "database"
+      ]
+    }
+  },
+  {
+    "application_id": "saferoute-demo",
+    "service": "serpapi",
+    "signal_type": "metric",
+    "name": "hotel_search_duration",
+    "timestamp": "2026-12-02T08:56:00Z",
+    "value": 5.5256,
+    "unit": "seconds",
+    "message": "Synthetic serpapi response time is critically elevated",
+    "trace_id": "trace-0056",
+    "attributes": {
+      "environment": "testing",
+      "source": "synthetic",
+      "status": "error",
+      "sample_interval_seconds": 60,
+      "operation": "hotel_search"
+    }
+  },
+  {
+    "application_id": "saferoute-demo",
+    "service": "backend",
+    "signal_type": "metric",
+    "name": "api_response_time",
+    "timestamp": "2026-12-02T08:57:00Z",
+    "value": 4.5574,
+    "unit": "seconds",
+    "message": "Synthetic backend response time is critically elevated",
+    "trace_id": "trace-0057",
+    "attributes": {
+      "environment": "testing",
+      "source": "synthetic",
+      "status": "error",
+      "sample_interval_seconds": 60,
+      "endpoint": "/plan",
+      "depends_on": [
+        "serpapi",
+        "weather",
+        "travel_news",
+        "database"
+      ]
+    }
+  },
+  {
+    "application_id": "saferoute-demo",
+    "service": "serpapi",
+    "signal_type": "metric",
+    "name": "hotel_search_duration",
+    "timestamp": "2026-12-02T08:57:00Z",
+    "value": 6.0415,
+    "unit": "seconds",
+    "message": "Synthetic serpapi response time is critically elevated",
+    "trace_id": "trace-0057",
+    "attributes": {
+      "environment": "testing",
+      "source": "synthetic",
+      "status": "error",
+      "sample_interval_seconds": 60,
+      "operation": "hotel_search"
+    }
+  },
+  {
+    "application_id": "saferoute-demo",
+    "service": "backend",
+    "signal_type": "metric",
+    "name": "api_response_time",
+    "timestamp": "2026-12-02T08:58:00Z",
+    "value": 5.1182,
+    "unit": "seconds",
+    "message": "Synthetic backend response time is critically elevated",
+    "trace_id": "trace-0058",
+    "attributes": {
+      "environment": "testing",
+      "source": "synthetic",
+      "status": "error",
+      "sample_interval_seconds": 60,
+      "endpoint": "/plan",
+      "depends_on": [
+        "serpapi",
+        "weather",
+        "travel_news",
+        "database"
+      ]
+    }
+  },
+  {
+    "application_id": "saferoute-demo",
+    "service": "serpapi",
+    "signal_type": "event",
+    "name": "provider_timeout",
+    "timestamp": "2026-12-02T08:58:00Z",
+    "value": null,
+    "unit": null,
+    "message": "Synthetic hotel search provider timeout",
+    "trace_id": "trace-0058",
+    "attributes": {
+      "environment": "testing",
+      "source": "synthetic",
+      "status": "timeout",
+      "operation": "hotel_search",
+      "timeout_seconds": 5
+    }
+  },
+  {
+    "application_id": "saferoute-demo",
+    "service": "serpapi",
+    "signal_type": "metric",
+    "name": "hotel_search_duration",
+    "timestamp": "2026-12-02T08:58:00Z",
+    "value": 7.9116,
+    "unit": "seconds",
+    "message": "Synthetic serpapi response time is critically elevated",
+    "trace_id": "trace-0058",
+    "attributes": {
+      "environment": "testing",
+      "source": "synthetic",
+      "status": "error",
+      "sample_interval_seconds": 60,
+      "operation": "hotel_search"
+    }
+  },
+  {
+    "application_id": "saferoute-demo",
+    "service": "backend",
+    "signal_type": "metric",
+    "name": "api_response_time",
+    "timestamp": "2026-12-02T08:59:00Z",
+    "value": 4.0017,
+    "unit": "seconds",
+    "message": "Synthetic backend response time is critically elevated",
+    "trace_id": "trace-0059",
+    "attributes": {
+      "environment": "testing",
+      "source": "synthetic",
+      "status": "error",
+      "sample_interval_seconds": 60,
+      "endpoint": "/plan",
+      "depends_on": [
+        "serpapi",
+        "weather",
+        "travel_news",
+        "database"
+      ]
+    }
+  },
+  {
+    "application_id": "saferoute-demo",
+    "service": "serpapi",
+    "signal_type": "metric",
+    "name": "hotel_search_duration",
+    "timestamp": "2026-12-02T08:59:00Z",
+    "value": 5.0898,
+    "unit": "seconds",
+    "message": "Synthetic serpapi response time is critically elevated",
+    "trace_id": "trace-0059",
+    "attributes": {
+      "environment": "testing",
+      "source": "synthetic",
+      "status": "error",
+      "sample_interval_seconds": 60,
+      "operation": "hotel_search"
+    }
+  },
+  {
+    "application_id": "saferoute-demo",
+    "service": "backend",
+    "signal_type": "metric",
+    "name": "api_response_time",
+    "timestamp": "2026-12-02T09:00:00Z",
+    "value": 5.1059,
+    "unit": "seconds",
+    "message": "Synthetic backend response time is critically elevated",
+    "trace_id": "trace-0060",
+    "attributes": {
+      "environment": "testing",
+      "source": "synthetic",
+      "status": "error",
+      "sample_interval_seconds": 60,
+      "endpoint": "/plan",
+      "depends_on": [
+        "serpapi",
+        "weather",
+        "travel_news",
+        "database"
+      ]
+    }
+  },
+  {
+    "application_id": "saferoute-demo",
+    "service": "serpapi",
+    "signal_type": "metric",
+    "name": "hotel_search_duration",
+    "timestamp": "2026-12-02T09:00:00Z",
+    "value": 7.0419,
+    "unit": "seconds",
+    "message": "Synthetic serpapi response time is critically elevated",
+    "trace_id": "trace-0060",
+    "attributes": {
+      "environment": "testing",
+      "source": "synthetic",
+      "status": "error",
+      "sample_interval_seconds": 60,
+      "operation": "hotel_search"
+    }
+  },
+  {
+    "application_id": "saferoute-demo",
+    "service": "backend",
+    "signal_type": "metric",
+    "name": "api_response_time",
+    "timestamp": "2026-12-02T09:01:00Z",
+    "value": 4.699,
+    "unit": "seconds",
+    "message": "Synthetic backend response time is critically elevated",
+    "trace_id": "trace-0061",
+    "attributes": {
+      "environment": "testing",
+      "source": "synthetic",
+      "status": "error",
+      "sample_interval_seconds": 60,
+      "endpoint": "/plan",
+      "depends_on": [
+        "serpapi",
+        "weather",
+        "travel_news",
+        "database"
+      ]
+    }
+  },
+  {
+    "application_id": "saferoute-demo",
+    "service": "serpapi",
+    "signal_type": "metric",
+    "name": "hotel_search_duration",
+    "timestamp": "2026-12-02T09:01:00Z",
+    "value": 6.4227,
+    "unit": "seconds",
+    "message": "Synthetic serpapi response time is critically elevated",
+    "trace_id": "trace-0061",
+    "attributes": {
+      "environment": "testing",
+      "source": "synthetic",
+      "status": "error",
+      "sample_interval_seconds": 60,
+      "operation": "hotel_search"
+    }
+  },
+  {
+    "application_id": "saferoute-demo",
+    "service": "backend",
+    "signal_type": "metric",
+    "name": "api_response_time",
+    "timestamp": "2026-12-02T09:02:00Z",
+    "value": 4.8224,
+    "unit": "seconds",
+    "message": "Synthetic backend response time is critically elevated",
+    "trace_id": "trace-0062",
+    "attributes": {
+      "environment": "testing",
+      "source": "synthetic",
+      "status": "error",
+      "sample_interval_seconds": 60,
+      "endpoint": "/plan",
+      "depends_on": [
+        "serpapi",
+        "weather",
+        "travel_news",
+        "database"
+      ]
+    }
+  },
+  {
+    "application_id": "saferoute-demo",
+    "service": "serpapi",
+    "signal_type": "metric",
+    "name": "hotel_search_duration",
+    "timestamp": "2026-12-02T09:02:00Z",
+    "value": 5.6475,
+    "unit": "seconds",
+    "message": "Synthetic serpapi response time is critically elevated",
+    "trace_id": "trace-0062",
+    "attributes": {
+      "environment": "testing",
+      "source": "synthetic",
+      "status": "error",
+      "sample_interval_seconds": 60,
+      "operation": "hotel_search"
+    }
+  },
+  {
+    "application_id": "saferoute-demo",
+    "service": "backend",
+    "signal_type": "metric",
+    "name": "api_response_time",
+    "timestamp": "2026-12-02T09:03:00Z",
+    "value": 4.0504,
+    "unit": "seconds",
+    "message": "Synthetic backend response time is critically elevated",
+    "trace_id": "trace-0063",
+    "attributes": {
+      "environment": "testing",
+      "source": "synthetic",
+      "status": "error",
+      "sample_interval_seconds": 60,
+      "endpoint": "/plan",
+      "depends_on": [
+        "serpapi",
+        "weather",
+        "travel_news",
+        "database"
+      ]
+    }
+  },
+  {
+    "application_id": "saferoute-demo",
+    "service": "serpapi",
+    "signal_type": "event",
+    "name": "provider_timeout",
+    "timestamp": "2026-12-02T09:03:00Z",
+    "value": null,
+    "unit": null,
+    "message": "Synthetic hotel search provider timeout",
+    "trace_id": "trace-0063",
+    "attributes": {
+      "environment": "testing",
+      "source": "synthetic",
+      "status": "timeout",
+      "operation": "hotel_search",
+      "timeout_seconds": 5
+    }
+  },
+  {
+    "application_id": "saferoute-demo",
+    "service": "serpapi",
+    "signal_type": "metric",
+    "name": "hotel_search_duration",
+    "timestamp": "2026-12-02T09:03:00Z",
+    "value": 4.479,
+    "unit": "seconds",
+    "message": "Synthetic serpapi response time is elevated",
+    "trace_id": "trace-0063",
+    "attributes": {
+      "environment": "testing",
+      "source": "synthetic",
+      "status": "slow",
+      "sample_interval_seconds": 60,
+      "operation": "hotel_search"
+    }
+  },
+  {
+    "application_id": "saferoute-demo",
+    "service": "backend",
+    "signal_type": "metric",
+    "name": "api_response_time",
+    "timestamp": "2026-12-02T09:04:00Z",
+    "value": 5.0102,
+    "unit": "seconds",
+    "message": "Synthetic backend response time is critically elevated",
+    "trace_id": "trace-0064",
+    "attributes": {
+      "environment": "testing",
+      "source": "synthetic",
+      "status": "error",
+      "sample_interval_seconds": 60,
+      "endpoint": "/plan",
+      "depends_on": [
+        "serpapi",
+        "weather",
+        "travel_news",
+        "database"
+      ]
+    }
+  },
+  {
+    "application_id": "saferoute-demo",
+    "service": "serpapi",
+    "signal_type": "metric",
+    "name": "hotel_search_duration",
+    "timestamp": "2026-12-02T09:04:00Z",
+    "value": 6.3732,
+    "unit": "seconds",
+    "message": "Synthetic serpapi response time is critically elevated",
+    "trace_id": "trace-0064",
+    "attributes": {
+      "environment": "testing",
+      "source": "synthetic",
+      "status": "error",
+      "sample_interval_seconds": 60,
+      "operation": "hotel_search"
+    }
+  },
+  {
+    "application_id": "saferoute-demo",
+    "service": "backend",
+    "signal_type": "metric",
+    "name": "api_response_time",
+    "timestamp": "2026-12-02T09:05:00Z",
+    "value": 4.0951,
+    "unit": "seconds",
+    "message": "Synthetic backend response time is critically elevated",
+    "trace_id": "trace-0065",
+    "attributes": {
+      "environment": "testing",
+      "source": "synthetic",
+      "status": "error",
+      "sample_interval_seconds": 60,
+      "endpoint": "/plan",
+      "depends_on": [
+        "serpapi",
+        "weather",
+        "travel_news",
+        "database"
+      ]
+    }
+  },
+  {
+    "application_id": "saferoute-demo",
+    "service": "serpapi",
+    "signal_type": "metric",
+    "name": "hotel_search_duration",
+    "timestamp": "2026-12-02T09:05:00Z",
+    "value": 5.4819,
+    "unit": "seconds",
+    "message": "Synthetic serpapi response time is critically elevated",
+    "trace_id": "trace-0065",
+    "attributes": {
+      "environment": "testing",
+      "source": "synthetic",
+      "status": "error",
+      "sample_interval_seconds": 60,
+      "operation": "hotel_search"
+    }
+  },
+  {
+    "application_id": "saferoute-demo",
+    "service": "backend",
+    "signal_type": "metric",
+    "name": "api_response_time",
+    "timestamp": "2026-12-02T09:06:00Z",
+    "value": 4.6791,
+    "unit": "seconds",
+    "message": "Synthetic backend response time is critically elevated",
+    "trace_id": "trace-0066",
+    "attributes": {
+      "environment": "testing",
+      "source": "synthetic",
+      "status": "error",
+      "sample_interval_seconds": 60,
+      "endpoint": "/plan",
+      "depends_on": [
+        "serpapi",
+        "weather",
+        "travel_news",
+        "database"
+      ]
+    }
+  },
+  {
+    "application_id": "saferoute-demo",
+    "service": "serpapi",
+    "signal_type": "metric",
+    "name": "hotel_search_duration",
+    "timestamp": "2026-12-02T09:06:00Z",
+    "value": 6.9556,
+    "unit": "seconds",
+    "message": "Synthetic serpapi response time is critically elevated",
+    "trace_id": "trace-0066",
+    "attributes": {
+      "environment": "testing",
+      "source": "synthetic",
+      "status": "error",
+      "sample_interval_seconds": 60,
+      "operation": "hotel_search"
+    }
+  },
+  {
+    "application_id": "saferoute-demo",
+    "service": "backend",
+    "signal_type": "metric",
+    "name": "api_response_time",
+    "timestamp": "2026-12-02T09:07:00Z",
+    "value": 4.1404,
+    "unit": "seconds",
+    "message": "Synthetic backend response time is critically elevated",
+    "trace_id": "trace-0067",
+    "attributes": {
+      "environment": "testing",
+      "source": "synthetic",
+      "status": "error",
+      "sample_interval_seconds": 60,
+      "endpoint": "/plan",
+      "depends_on": [
+        "serpapi",
+        "weather",
+        "travel_news",
+        "database"
+      ]
+    }
+  },
+  {
+    "application_id": "saferoute-demo",
+    "service": "serpapi",
+    "signal_type": "metric",
+    "name": "hotel_search_duration",
+    "timestamp": "2026-12-02T09:07:00Z",
+    "value": 6.31,
+    "unit": "seconds",
+    "message": "Synthetic serpapi response time is critically elevated",
+    "trace_id": "trace-0067",
+    "attributes": {
+      "environment": "testing",
+      "source": "synthetic",
+      "status": "error",
+      "sample_interval_seconds": 60,
+      "operation": "hotel_search"
+    }
+  },
+  {
+    "application_id": "saferoute-demo",
+    "service": "backend",
+    "signal_type": "metric",
+    "name": "api_response_time",
+    "timestamp": "2026-12-02T09:08:00Z",
+    "value": 5.0314,
+    "unit": "seconds",
+    "message": "Synthetic backend response time is critically elevated",
+    "trace_id": "trace-0068",
+    "attributes": {
+      "environment": "testing",
+      "source": "synthetic",
+      "status": "error",
+      "sample_interval_seconds": 60,
+      "endpoint": "/plan",
+      "depends_on": [
+        "serpapi",
+        "weather",
+        "travel_news",
+        "database"
+      ]
+    }
+  },
+  {
+    "application_id": "saferoute-demo",
+    "service": "serpapi",
+    "signal_type": "metric",
+    "name": "hotel_search_duration",
+    "timestamp": "2026-12-02T09:08:00Z",
+    "value": 6.4238,
+    "unit": "seconds",
+    "message": "Synthetic serpapi response time is critically elevated",
+    "trace_id": "trace-0068",
+    "attributes": {
+      "environment": "testing",
+      "source": "synthetic",
+      "status": "error",
+      "sample_interval_seconds": 60,
+      "operation": "hotel_search"
+    }
+  },
+  {
+    "application_id": "saferoute-demo",
+    "service": "backend",
+    "signal_type": "metric",
+    "name": "api_response_time",
+    "timestamp": "2026-12-02T09:09:00Z",
+    "value": 4.3698,
+    "unit": "seconds",
+    "message": "Synthetic backend response time is critically elevated",
+    "trace_id": "trace-0069",
+    "attributes": {
+      "environment": "testing",
+      "source": "synthetic",
+      "status": "error",
+      "sample_interval_seconds": 60,
+      "endpoint": "/plan",
+      "depends_on": [
+        "serpapi",
+        "weather",
+        "travel_news",
+        "database"
+      ]
+    }
+  },
+  {
+    "application_id": "saferoute-demo",
+    "service": "serpapi",
+    "signal_type": "event",
+    "name": "provider_timeout",
+    "timestamp": "2026-12-02T09:09:00Z",
+    "value": null,
+    "unit": null,
+    "message": "Synthetic hotel search provider timeout",
+    "trace_id": "trace-0069",
+    "attributes": {
+      "environment": "testing",
+      "source": "synthetic",
+      "status": "timeout",
+      "operation": "hotel_search",
+      "timeout_seconds": 5
+    }
+  },
+  {
+    "application_id": "saferoute-demo",
+    "service": "serpapi",
+    "signal_type": "metric",
+    "name": "hotel_search_duration",
+    "timestamp": "2026-12-02T09:09:00Z",
+    "value": 6.8551,
+    "unit": "seconds",
+    "message": "Synthetic serpapi response time is critically elevated",
+    "trace_id": "trace-0069",
+    "attributes": {
+      "environment": "testing",
+      "source": "synthetic",
+      "status": "error",
+      "sample_interval_seconds": 60,
+      "operation": "hotel_search"
+    }
+  },
+  {
+    "application_id": "saferoute-demo",
+    "service": "backend",
+    "signal_type": "metric",
+    "name": "api_response_time",
+    "timestamp": "2026-12-02T09:10:00Z",
+    "value": 3.8899,
+    "unit": "seconds",
+    "message": "Synthetic backend response time is critically elevated",
+    "trace_id": "trace-0070",
+    "attributes": {
+      "environment": "testing",
+      "source": "synthetic",
+      "status": "error",
+      "sample_interval_seconds": 60,
+      "endpoint": "/plan",
+      "depends_on": [
+        "serpapi",
+        "weather",
+        "travel_news",
+        "database"
+      ]
+    }
+  },
+  {
+    "application_id": "saferoute-demo",
+    "service": "serpapi",
+    "signal_type": "metric",
+    "name": "hotel_search_duration",
+    "timestamp": "2026-12-02T09:10:00Z",
+    "value": 6.0961,
+    "unit": "seconds",
+    "message": "Synthetic serpapi response time is critically elevated",
+    "trace_id": "trace-0070",
+    "attributes": {
+      "environment": "testing",
+      "source": "synthetic",
+      "status": "error",
+      "sample_interval_seconds": 60,
+      "operation": "hotel_search"
+    }
+  },
+  {
+    "application_id": "saferoute-demo",
+    "service": "backend",
+    "signal_type": "metric",
+    "name": "api_response_time",
+    "timestamp": "2026-12-02T09:11:00Z",
+    "value": 4.4428,
+    "unit": "seconds",
+    "message": "Synthetic backend response time is critically elevated",
+    "trace_id": "trace-0071",
+    "attributes": {
+      "environment": "testing",
+      "source": "synthetic",
+      "status": "error",
+      "sample_interval_seconds": 60,
+      "endpoint": "/plan",
+      "depends_on": [
+        "serpapi",
+        "weather",
+        "travel_news",
+        "database"
+      ]
+    }
+  },
+  {
+    "application_id": "saferoute-demo",
+    "service": "serpapi",
+    "signal_type": "metric",
+    "name": "hotel_search_duration",
+    "timestamp": "2026-12-02T09:11:00Z",
+    "value": 4.9489,
+    "unit": "seconds",
+    "message": "Synthetic serpapi response time is elevated",
+    "trace_id": "trace-0071",
+    "attributes": {
+      "environment": "testing",
+      "source": "synthetic",
+      "status": "slow",
+      "sample_interval_seconds": 60,
+      "operation": "hotel_search"
+    }
+  },
+  {
+    "application_id": "saferoute-demo",
+    "service": "backend",
+    "signal_type": "metric",
+    "name": "api_response_time",
+    "timestamp": "2026-12-02T09:12:00Z",
+    "value": 3.676,
+    "unit": "seconds",
+    "message": "Synthetic backend response time is critically elevated",
+    "trace_id": "trace-0072",
+    "attributes": {
+      "environment": "testing",
+      "source": "synthetic",
+      "status": "error",
+      "sample_interval_seconds": 60,
+      "endpoint": "/plan",
+      "depends_on": [
+        "serpapi",
+        "weather",
+        "travel_news",
+        "database"
+      ]
+    }
+  },
+  {
+    "application_id": "saferoute-demo",
+    "service": "serpapi",
+    "signal_type": "metric",
+    "name": "hotel_search_duration",
+    "timestamp": "2026-12-02T09:12:00Z",
+    "value": 3.8114,
+    "unit": "seconds",
+    "message": "Synthetic serpapi response time is elevated",
+    "trace_id": "trace-0072",
+    "attributes": {
+      "environment": "testing",
+      "source": "synthetic",
+      "status": "slow",
+      "sample_interval_seconds": 60,
+      "operation": "hotel_search"
+    }
+  },
+  {
+    "application_id": "saferoute-demo",
+    "service": "backend",
+    "signal_type": "metric",
+    "name": "api_response_time",
+    "timestamp": "2026-12-02T09:13:00Z",
+    "value": 4.2946,
+    "unit": "seconds",
+    "message": "Synthetic backend response time is critically elevated",
+    "trace_id": "trace-0073",
+    "attributes": {
+      "environment": "testing",
+      "source": "synthetic",
+      "status": "error",
+      "sample_interval_seconds": 60,
+      "endpoint": "/plan",
+      "depends_on": [
+        "serpapi",
+        "weather",
+        "travel_news",
+        "database"
+      ]
+    }
+  },
+  {
+    "application_id": "saferoute-demo",
+    "service": "serpapi",
+    "signal_type": "event",
+    "name": "provider_timeout",
+    "timestamp": "2026-12-02T09:13:00Z",
+    "value": null,
+    "unit": null,
+    "message": "Synthetic hotel search provider timeout",
+    "trace_id": "trace-0073",
+    "attributes": {
+      "environment": "testing",
+      "source": "synthetic",
+      "status": "timeout",
+      "operation": "hotel_search",
+      "timeout_seconds": 5
+    }
+  },
+  {
+    "application_id": "saferoute-demo",
+    "service": "serpapi",
+    "signal_type": "metric",
+    "name": "hotel_search_duration",
+    "timestamp": "2026-12-02T09:13:00Z",
+    "value": 6.4522,
+    "unit": "seconds",
+    "message": "Synthetic serpapi response time is critically elevated",
+    "trace_id": "trace-0073",
+    "attributes": {
+      "environment": "testing",
+      "source": "synthetic",
+      "status": "error",
+      "sample_interval_seconds": 60,
+      "operation": "hotel_search"
+    }
+  },
+  {
+    "application_id": "saferoute-demo",
+    "service": "backend",
+    "signal_type": "metric",
+    "name": "api_response_time",
+    "timestamp": "2026-12-02T09:14:00Z",
+    "value": 5.6102,
+    "unit": "seconds",
+    "message": "Synthetic backend response time is critically elevated",
+    "trace_id": "trace-0074",
+    "attributes": {
+      "environment": "testing",
+      "source": "synthetic",
+      "status": "error",
+      "sample_interval_seconds": 60,
+      "endpoint": "/plan",
+      "depends_on": [
+        "serpapi",
+        "weather",
+        "travel_news",
+        "database"
+      ]
+    }
+  },
+  {
+    "application_id": "saferoute-demo",
+    "service": "serpapi",
+    "signal_type": "metric",
+    "name": "hotel_search_duration",
+    "timestamp": "2026-12-02T09:14:00Z",
+    "value": 7.5686,
+    "unit": "seconds",
+    "message": "Synthetic serpapi response time is critically elevated",
+    "trace_id": "trace-0074",
+    "attributes": {
+      "environment": "testing",
+      "source": "synthetic",
+      "status": "error",
+      "sample_interval_seconds": 60,
+      "operation": "hotel_search"
+    }
+  },
+  {
+    "application_id": "saferoute-demo",
+    "service": "travel_news",
+    "signal_type": "metric",
+    "name": "travel_news_search_duration",
+    "timestamp": "2026-12-02T09:41:00Z",
+    "value": 2.1067,
+    "unit": "seconds",
+    "message": "Synthetic isolated latency spike for travel_news",
+    "trace_id": "trace-noise-0101",
+    "attributes": {
+      "environment": "testing",
+      "source": "synthetic",
+      "status": "slow",
+      "sample_type": "isolated_spike"
+    }
+  },
+  {
+    "application_id": "saferoute-demo",
+    "service": "backend",
+    "signal_type": "metric",
+    "name": "api_response_time",
+    "timestamp": "2026-12-02T10:05:00Z",
+    "value": 2.8371,
+    "unit": "seconds",
+    "message": "Synthetic backend response time is critically elevated",
+    "trace_id": "trace-0125",
+    "attributes": {
+      "environment": "testing",
+      "source": "synthetic",
+      "status": "error",
+      "sample_interval_seconds": 60,
+      "endpoint": "/plan",
+      "depends_on": [
+        "serpapi",
+        "weather",
+        "travel_news",
+        "database"
+      ]
+    }
+  },
+  {
+    "application_id": "saferoute-demo",
+    "service": "database",
+    "signal_type": "metric",
+    "name": "community_review_query_duration",
+    "timestamp": "2026-12-02T10:05:00Z",
+    "value": 0.3895,
+    "unit": "seconds",
+    "message": "Synthetic database response time is critically elevated",
+    "trace_id": "trace-0125",
+    "attributes": {
+      "environment": "testing",
+      "source": "synthetic",
+      "status": "error",
+      "sample_interval_seconds": 60,
+      "operation": "community_review_query"
+    }
+  },
+  {
+    "application_id": "saferoute-demo",
+    "service": "backend",
+    "signal_type": "metric",
+    "name": "api_response_time",
+    "timestamp": "2026-12-02T10:06:00Z",
+    "value": 3.3494,
+    "unit": "seconds",
+    "message": "Synthetic backend response time is critically elevated",
+    "trace_id": "trace-0126",
+    "attributes": {
+      "environment": "testing",
+      "source": "synthetic",
+      "status": "error",
+      "sample_interval_seconds": 60,
+      "endpoint": "/plan",
+      "depends_on": [
+        "serpapi",
+        "weather",
+        "travel_news",
+        "database"
+      ]
+    }
+  },
+  {
+    "application_id": "saferoute-demo",
+    "service": "database",
+    "signal_type": "metric",
+    "name": "community_review_query_duration",
+    "timestamp": "2026-12-02T10:06:00Z",
+    "value": 0.4472,
+    "unit": "seconds",
+    "message": "Synthetic database response time is critically elevated",
+    "trace_id": "trace-0126",
+    "attributes": {
+      "environment": "testing",
+      "source": "synthetic",
+      "status": "error",
+      "sample_interval_seconds": 60,
+      "operation": "community_review_query"
+    }
+  },
+  {
+    "application_id": "saferoute-demo",
+    "service": "backend",
+    "signal_type": "metric",
+    "name": "api_response_time",
+    "timestamp": "2026-12-02T10:07:00Z",
+    "value": 2.7464,
+    "unit": "seconds",
+    "message": "Synthetic backend response time is critically elevated",
+    "trace_id": "trace-0127",
+    "attributes": {
+      "environment": "testing",
+      "source": "synthetic",
+      "status": "error",
+      "sample_interval_seconds": 60,
+      "endpoint": "/plan",
+      "depends_on": [
+        "serpapi",
+        "weather",
+        "travel_news",
+        "database"
+      ]
+    }
+  },
+  {
+    "application_id": "saferoute-demo",
+    "service": "database",
+    "signal_type": "metric",
+    "name": "community_review_query_duration",
+    "timestamp": "2026-12-02T10:07:00Z",
+    "value": 0.3912,
+    "unit": "seconds",
+    "message": "Synthetic database response time is critically elevated",
+    "trace_id": "trace-0127",
+    "attributes": {
+      "environment": "testing",
+      "source": "synthetic",
+      "status": "error",
+      "sample_interval_seconds": 60,
+      "operation": "community_review_query"
+    }
+  },
+  {
+    "application_id": "saferoute-demo",
+    "service": "backend",
+    "signal_type": "metric",
+    "name": "api_response_time",
+    "timestamp": "2026-12-02T10:08:00Z",
+    "value": 3.01,
+    "unit": "seconds",
+    "message": "Synthetic backend response time is critically elevated",
+    "trace_id": "trace-0128",
+    "attributes": {
+      "environment": "testing",
+      "source": "synthetic",
+      "status": "error",
+      "sample_interval_seconds": 60,
+      "endpoint": "/plan",
+      "depends_on": [
+        "serpapi",
+        "weather",
+        "travel_news",
+        "database"
+      ]
+    }
+  },
+  {
+    "application_id": "saferoute-demo",
+    "service": "database",
+    "signal_type": "event",
+    "name": "database_query_timeout",
+    "timestamp": "2026-12-02T10:08:00Z",
+    "value": null,
+    "unit": null,
+    "message": "Synthetic community review query timeout",
+    "trace_id": "trace-0128",
+    "attributes": {
+      "environment": "testing",
+      "source": "synthetic",
+      "status": "timeout",
+      "operation": "community_review_query",
+      "timeout_seconds": 0.3
+    }
+  },
+  {
+    "application_id": "saferoute-demo",
+    "service": "database",
+    "signal_type": "metric",
+    "name": "community_review_query_duration",
+    "timestamp": "2026-12-02T10:08:00Z",
+    "value": 0.5205,
+    "unit": "seconds",
+    "message": "Synthetic database response time is critically elevated",
+    "trace_id": "trace-0128",
+    "attributes": {
+      "environment": "testing",
+      "source": "synthetic",
+      "status": "error",
+      "sample_interval_seconds": 60,
+      "operation": "community_review_query"
+    }
+  },
+  {
+    "application_id": "saferoute-demo",
+    "service": "backend",
+    "signal_type": "metric",
+    "name": "api_response_time",
+    "timestamp": "2026-12-02T10:09:00Z",
+    "value": 3.0239,
+    "unit": "seconds",
+    "message": "Synthetic backend response time is critically elevated",
+    "trace_id": "trace-0129",
+    "attributes": {
+      "environment": "testing",
+      "source": "synthetic",
+      "status": "error",
+      "sample_interval_seconds": 60,
+      "endpoint": "/plan",
+      "depends_on": [
+        "serpapi",
+        "weather",
+        "travel_news",
+        "database"
+      ]
+    }
+  },
+  {
+    "application_id": "saferoute-demo",
+    "service": "database",
+    "signal_type": "metric",
+    "name": "community_review_query_duration",
+    "timestamp": "2026-12-02T10:09:00Z",
+    "value": 0.3784,
+    "unit": "seconds",
+    "message": "Synthetic database response time is critically elevated",
+    "trace_id": "trace-0129",
+    "attributes": {
+      "environment": "testing",
+      "source": "synthetic",
+      "status": "error",
+      "sample_interval_seconds": 60,
+      "operation": "community_review_query"
+    }
+  },
+  {
+    "application_id": "saferoute-demo",
+    "service": "backend",
+    "signal_type": "metric",
+    "name": "api_response_time",
+    "timestamp": "2026-12-02T10:10:00Z",
+    "value": 2.9573,
+    "unit": "seconds",
+    "message": "Synthetic backend response time is critically elevated",
+    "trace_id": "trace-0130",
+    "attributes": {
+      "environment": "testing",
+      "source": "synthetic",
+      "status": "error",
+      "sample_interval_seconds": 60,
+      "endpoint": "/plan",
+      "depends_on": [
+        "serpapi",
+        "weather",
+        "travel_news",
+        "database"
+      ]
+    }
+  },
+  {
+    "application_id": "saferoute-demo",
+    "service": "database",
+    "signal_type": "metric",
+    "name": "community_review_query_duration",
+    "timestamp": "2026-12-02T10:10:00Z",
+    "value": 0.4381,
+    "unit": "seconds",
+    "message": "Synthetic database response time is critically elevated",
+    "trace_id": "trace-0130",
+    "attributes": {
+      "environment": "testing",
+      "source": "synthetic",
+      "status": "error",
+      "sample_interval_seconds": 60,
+      "operation": "community_review_query"
+    }
+  },
+  {
+    "application_id": "saferoute-demo",
+    "service": "backend",
+    "signal_type": "metric",
+    "name": "api_response_time",
+    "timestamp": "2026-12-02T10:11:00Z",
+    "value": 3.8733,
+    "unit": "seconds",
+    "message": "Synthetic backend response time is critically elevated",
+    "trace_id": "trace-0131",
+    "attributes": {
+      "environment": "testing",
+      "source": "synthetic",
+      "status": "error",
+      "sample_interval_seconds": 60,
+      "endpoint": "/plan",
+      "depends_on": [
+        "serpapi",
+        "weather",
+        "travel_news",
+        "database"
+      ]
+    }
+  },
+  {
+    "application_id": "saferoute-demo",
+    "service": "database",
+    "signal_type": "metric",
+    "name": "community_review_query_duration",
+    "timestamp": "2026-12-02T10:11:00Z",
+    "value": 0.4733,
+    "unit": "seconds",
+    "message": "Synthetic database response time is critically elevated",
+    "trace_id": "trace-0131",
+    "attributes": {
+      "environment": "testing",
+      "source": "synthetic",
+      "status": "error",
+      "sample_interval_seconds": 60,
+      "operation": "community_review_query"
+    }
+  },
+  {
+    "application_id": "saferoute-demo",
+    "service": "backend",
+    "signal_type": "metric",
+    "name": "api_response_time",
+    "timestamp": "2026-12-02T10:12:00Z",
+    "value": 3.2481,
+    "unit": "seconds",
+    "message": "Synthetic backend response time is critically elevated",
+    "trace_id": "trace-0132",
+    "attributes": {
+      "environment": "testing",
+      "source": "synthetic",
+      "status": "error",
+      "sample_interval_seconds": 60,
+      "endpoint": "/plan",
+      "depends_on": [
+        "serpapi",
+        "weather",
+        "travel_news",
+        "database"
+      ]
+    }
+  },
+  {
+    "application_id": "saferoute-demo",
+    "service": "database",
+    "signal_type": "metric",
+    "name": "community_review_query_duration",
+    "timestamp": "2026-12-02T10:12:00Z",
+    "value": 0.5006,
+    "unit": "seconds",
+    "message": "Synthetic database response time is critically elevated",
+    "trace_id": "trace-0132",
+    "attributes": {
+      "environment": "testing",
+      "source": "synthetic",
+      "status": "error",
+      "sample_interval_seconds": 60,
+      "operation": "community_review_query"
+    }
+  },
+  {
+    "application_id": "saferoute-demo",
+    "service": "backend",
+    "signal_type": "metric",
+    "name": "api_response_time",
+    "timestamp": "2026-12-02T10:13:00Z",
+    "value": 2.1594,
+    "unit": "seconds",
+    "message": "Synthetic backend response time is critically elevated",
+    "trace_id": "trace-0133",
+    "attributes": {
+      "environment": "testing",
+      "source": "synthetic",
+      "status": "error",
+      "sample_interval_seconds": 60,
+      "endpoint": "/plan",
+      "depends_on": [
+        "serpapi",
+        "weather",
+        "travel_news",
+        "database"
+      ]
+    }
+  },
+  {
+    "application_id": "saferoute-demo",
+    "service": "database",
+    "signal_type": "metric",
+    "name": "community_review_query_duration",
+    "timestamp": "2026-12-02T10:13:00Z",
+    "value": 0.3479,
+    "unit": "seconds",
+    "message": "Synthetic database response time is critically elevated",
+    "trace_id": "trace-0133",
+    "attributes": {
+      "environment": "testing",
+      "source": "synthetic",
+      "status": "error",
+      "sample_interval_seconds": 60,
+      "operation": "community_review_query"
+    }
+  },
+  {
+    "application_id": "saferoute-demo",
+    "service": "backend",
+    "signal_type": "metric",
+    "name": "api_response_time",
+    "timestamp": "2026-12-02T10:14:00Z",
+    "value": 3.3966,
+    "unit": "seconds",
+    "message": "Synthetic backend response time is critically elevated",
+    "trace_id": "trace-0134",
+    "attributes": {
+      "environment": "testing",
+      "source": "synthetic",
+      "status": "error",
+      "sample_interval_seconds": 60,
+      "endpoint": "/plan",
+      "depends_on": [
+        "serpapi",
+        "weather",
+        "travel_news",
+        "database"
+      ]
+    }
+  },
+  {
+    "application_id": "saferoute-demo",
+    "service": "database",
+    "signal_type": "event",
+    "name": "database_query_timeout",
+    "timestamp": "2026-12-02T10:14:00Z",
+    "value": null,
+    "unit": null,
+    "message": "Synthetic community review query timeout",
+    "trace_id": "trace-0134",
+    "attributes": {
+      "environment": "testing",
+      "source": "synthetic",
+      "status": "timeout",
+      "operation": "community_review_query",
+      "timeout_seconds": 0.3
+    }
+  },
+  {
+    "application_id": "saferoute-demo",
+    "service": "database",
+    "signal_type": "metric",
+    "name": "community_review_query_duration",
+    "timestamp": "2026-12-02T10:14:00Z",
+    "value": 0.5117,
+    "unit": "seconds",
+    "message": "Synthetic database response time is critically elevated",
+    "trace_id": "trace-0134",
+    "attributes": {
+      "environment": "testing",
+      "source": "synthetic",
+      "status": "error",
+      "sample_interval_seconds": 60,
+      "operation": "community_review_query"
+    }
+  },
+  {
+    "application_id": "saferoute-demo",
+    "service": "backend",
+    "signal_type": "metric",
+    "name": "api_response_time",
+    "timestamp": "2026-12-02T10:15:00Z",
+    "value": 3.1636,
+    "unit": "seconds",
+    "message": "Synthetic backend response time is critically elevated",
+    "trace_id": "trace-0135",
+    "attributes": {
+      "environment": "testing",
+      "source": "synthetic",
+      "status": "error",
+      "sample_interval_seconds": 60,
+      "endpoint": "/plan",
+      "depends_on": [
+        "serpapi",
+        "weather",
+        "travel_news",
+        "database"
+      ]
+    }
+  },
+  {
+    "application_id": "saferoute-demo",
+    "service": "database",
+    "signal_type": "metric",
+    "name": "community_review_query_duration",
+    "timestamp": "2026-12-02T10:15:00Z",
+    "value": 0.4449,
+    "unit": "seconds",
+    "message": "Synthetic database response time is critically elevated",
+    "trace_id": "trace-0135",
+    "attributes": {
+      "environment": "testing",
+      "source": "synthetic",
+      "status": "error",
+      "sample_interval_seconds": 60,
+      "operation": "community_review_query"
+    }
+  },
+  {
+    "application_id": "saferoute-demo",
+    "service": "backend",
+    "signal_type": "metric",
+    "name": "api_response_time",
+    "timestamp": "2026-12-02T10:16:00Z",
+    "value": 2.9204,
+    "unit": "seconds",
+    "message": "Synthetic backend response time is critically elevated",
+    "trace_id": "trace-0136",
+    "attributes": {
+      "environment": "testing",
+      "source": "synthetic",
+      "status": "error",
+      "sample_interval_seconds": 60,
+      "endpoint": "/plan",
+      "depends_on": [
+        "serpapi",
+        "weather",
+        "travel_news",
+        "database"
+      ]
+    }
+  },
+  {
+    "application_id": "saferoute-demo",
+    "service": "database",
+    "signal_type": "metric",
+    "name": "community_review_query_duration",
+    "timestamp": "2026-12-02T10:16:00Z",
+    "value": 0.4223,
+    "unit": "seconds",
+    "message": "Synthetic database response time is critically elevated",
+    "trace_id": "trace-0136",
+    "attributes": {
+      "environment": "testing",
+      "source": "synthetic",
+      "status": "error",
+      "sample_interval_seconds": 60,
+      "operation": "community_review_query"
+    }
+  },
+  {
+    "application_id": "saferoute-demo",
+    "service": "backend",
+    "signal_type": "metric",
+    "name": "api_response_time",
+    "timestamp": "2026-12-02T10:17:00Z",
+    "value": 2.9813,
+    "unit": "seconds",
+    "message": "Synthetic backend response time is critically elevated",
+    "trace_id": "trace-0137",
+    "attributes": {
+      "environment": "testing",
+      "source": "synthetic",
+      "status": "error",
+      "sample_interval_seconds": 60,
+      "endpoint": "/plan",
+      "depends_on": [
+        "serpapi",
+        "weather",
+        "travel_news",
+        "database"
+      ]
+    }
+  },
+  {
+    "application_id": "saferoute-demo",
+    "service": "database",
+    "signal_type": "metric",
+    "name": "community_review_query_duration",
+    "timestamp": "2026-12-02T10:17:00Z",
+    "value": 0.3909,
+    "unit": "seconds",
+    "message": "Synthetic database response time is critically elevated",
+    "trace_id": "trace-0137",
+    "attributes": {
+      "environment": "testing",
+      "source": "synthetic",
+      "status": "error",
+      "sample_interval_seconds": 60,
+      "operation": "community_review_query"
+    }
+  },
+  {
+    "application_id": "saferoute-demo",
+    "service": "backend",
+    "signal_type": "metric",
+    "name": "api_response_time",
+    "timestamp": "2026-12-02T10:18:00Z",
+    "value": 3.0304,
+    "unit": "seconds",
+    "message": "Synthetic backend response time is critically elevated",
+    "trace_id": "trace-0138",
+    "attributes": {
+      "environment": "testing",
+      "source": "synthetic",
+      "status": "error",
+      "sample_interval_seconds": 60,
+      "endpoint": "/plan",
+      "depends_on": [
+        "serpapi",
+        "weather",
+        "travel_news",
+        "database"
+      ]
+    }
+  },
+  {
+    "application_id": "saferoute-demo",
+    "service": "database",
+    "signal_type": "metric",
+    "name": "community_review_query_duration",
+    "timestamp": "2026-12-02T10:18:00Z",
+    "value": 0.3633,
+    "unit": "seconds",
+    "message": "Synthetic database response time is critically elevated",
+    "trace_id": "trace-0138",
+    "attributes": {
+      "environment": "testing",
+      "source": "synthetic",
+      "status": "error",
+      "sample_interval_seconds": 60,
+      "operation": "community_review_query"
+    }
+  },
+  {
+    "application_id": "saferoute-demo",
+    "service": "backend",
+    "signal_type": "metric",
+    "name": "api_response_time",
+    "timestamp": "2026-12-02T10:19:00Z",
+    "value": 2.4137,
+    "unit": "seconds",
+    "message": "Synthetic backend response time is critically elevated",
+    "trace_id": "trace-0139",
+    "attributes": {
+      "environment": "testing",
+      "source": "synthetic",
+      "status": "error",
+      "sample_interval_seconds": 60,
+      "endpoint": "/plan",
+      "depends_on": [
+        "serpapi",
+        "weather",
+        "travel_news",
+        "database"
+      ]
+    }
+  },
+  {
+    "application_id": "saferoute-demo",
+    "service": "database",
+    "signal_type": "metric",
+    "name": "community_review_query_duration",
+    "timestamp": "2026-12-02T10:19:00Z",
+    "value": 0.3228,
+    "unit": "seconds",
+    "message": "Synthetic database response time is critically elevated",
+    "trace_id": "trace-0139",
+    "attributes": {
+      "environment": "testing",
+      "source": "synthetic",
+      "status": "error",
+      "sample_interval_seconds": 60,
+      "operation": "community_review_query"
+    }
+  },
+  {
+    "application_id": "saferoute-demo",
+    "service": "backend",
+    "signal_type": "metric",
+    "name": "api_response_time",
+    "timestamp": "2026-12-02T10:20:00Z",
+    "value": 2.8278,
+    "unit": "seconds",
+    "message": "Synthetic backend response time is critically elevated",
+    "trace_id": "trace-0140",
+    "attributes": {
+      "environment": "testing",
+      "source": "synthetic",
+      "status": "error",
+      "sample_interval_seconds": 60,
+      "endpoint": "/plan",
+      "depends_on": [
+        "serpapi",
+        "weather",
+        "travel_news",
+        "database"
+      ]
+    }
+  },
+  {
+    "application_id": "saferoute-demo",
+    "service": "database",
+    "signal_type": "event",
+    "name": "database_query_timeout",
+    "timestamp": "2026-12-02T10:20:00Z",
+    "value": null,
+    "unit": null,
+    "message": "Synthetic community review query timeout",
+    "trace_id": "trace-0140",
+    "attributes": {
+      "environment": "testing",
+      "source": "synthetic",
+      "status": "timeout",
+      "operation": "community_review_query",
+      "timeout_seconds": 0.3
+    }
+  },
+  {
+    "application_id": "saferoute-demo",
+    "service": "database",
+    "signal_type": "metric",
+    "name": "community_review_query_duration",
+    "timestamp": "2026-12-02T10:20:00Z",
+    "value": 0.4383,
+    "unit": "seconds",
+    "message": "Synthetic database response time is critically elevated",
+    "trace_id": "trace-0140",
+    "attributes": {
+      "environment": "testing",
+      "source": "synthetic",
+      "status": "error",
+      "sample_interval_seconds": 60,
+      "operation": "community_review_query"
+    }
+  },
+  {
+    "application_id": "saferoute-demo",
+    "service": "backend",
+    "signal_type": "metric",
+    "name": "api_response_time",
+    "timestamp": "2026-12-02T10:21:00Z",
+    "value": 2.6195,
+    "unit": "seconds",
+    "message": "Synthetic backend response time is critically elevated",
+    "trace_id": "trace-0141",
+    "attributes": {
+      "environment": "testing",
+      "source": "synthetic",
+      "status": "error",
+      "sample_interval_seconds": 60,
+      "endpoint": "/plan",
+      "depends_on": [
+        "serpapi",
+        "weather",
+        "travel_news",
+        "database"
+      ]
+    }
+  },
+  {
+    "application_id": "saferoute-demo",
+    "service": "database",
+    "signal_type": "metric",
+    "name": "community_review_query_duration",
+    "timestamp": "2026-12-02T10:21:00Z",
+    "value": 0.4959,
+    "unit": "seconds",
+    "message": "Synthetic database response time is critically elevated",
+    "trace_id": "trace-0141",
+    "attributes": {
+      "environment": "testing",
+      "source": "synthetic",
+      "status": "error",
+      "sample_interval_seconds": 60,
+      "operation": "community_review_query"
+    }
+  },
+  {
+    "application_id": "saferoute-demo",
+    "service": "backend",
+    "signal_type": "metric",
+    "name": "api_response_time",
+    "timestamp": "2026-12-02T10:22:00Z",
+    "value": 2.7587,
+    "unit": "seconds",
+    "message": "Synthetic backend response time is critically elevated",
+    "trace_id": "trace-0142",
+    "attributes": {
+      "environment": "testing",
+      "source": "synthetic",
+      "status": "error",
+      "sample_interval_seconds": 60,
+      "endpoint": "/plan",
+      "depends_on": [
+        "serpapi",
+        "weather",
+        "travel_news",
+        "database"
+      ]
+    }
+  },
+  {
+    "application_id": "saferoute-demo",
+    "service": "database",
+    "signal_type": "metric",
+    "name": "community_review_query_duration",
+    "timestamp": "2026-12-02T10:22:00Z",
+    "value": 0.4198,
+    "unit": "seconds",
+    "message": "Synthetic database response time is critically elevated",
+    "trace_id": "trace-0142",
+    "attributes": {
+      "environment": "testing",
+      "source": "synthetic",
+      "status": "error",
+      "sample_interval_seconds": 60,
+      "operation": "community_review_query"
+    }
+  },
+  {
+    "application_id": "saferoute-demo",
+    "service": "backend",
+    "signal_type": "metric",
+    "name": "api_response_time",
+    "timestamp": "2026-12-02T10:23:00Z",
+    "value": 2.847,
+    "unit": "seconds",
+    "message": "Synthetic backend response time is critically elevated",
+    "trace_id": "trace-0143",
+    "attributes": {
+      "environment": "testing",
+      "source": "synthetic",
+      "status": "error",
+      "sample_interval_seconds": 60,
+      "endpoint": "/plan",
+      "depends_on": [
+        "serpapi",
+        "weather",
+        "travel_news",
+        "database"
+      ]
+    }
+  },
+  {
+    "application_id": "saferoute-demo",
+    "service": "database",
+    "signal_type": "metric",
+    "name": "community_review_query_duration",
+    "timestamp": "2026-12-02T10:23:00Z",
+    "value": 0.4199,
+    "unit": "seconds",
+    "message": "Synthetic database response time is critically elevated",
+    "trace_id": "trace-0143",
+    "attributes": {
+      "environment": "testing",
+      "source": "synthetic",
+      "status": "error",
+      "sample_interval_seconds": 60,
+      "operation": "community_review_query"
+    }
+  },
+  {
+    "application_id": "saferoute-demo",
+    "service": "backend",
+    "signal_type": "metric",
+    "name": "api_response_time",
+    "timestamp": "2026-12-02T10:24:00Z",
+    "value": 2.7166,
+    "unit": "seconds",
+    "message": "Synthetic backend response time is critically elevated",
+    "trace_id": "trace-0144",
+    "attributes": {
+      "environment": "testing",
+      "source": "synthetic",
+      "status": "error",
+      "sample_interval_seconds": 60,
+      "endpoint": "/plan",
+      "depends_on": [
+        "serpapi",
+        "weather",
+        "travel_news",
+        "database"
+      ]
+    }
+  },
+  {
+    "application_id": "saferoute-demo",
+    "service": "database",
+    "signal_type": "metric",
+    "name": "community_review_query_duration",
+    "timestamp": "2026-12-02T10:24:00Z",
+    "value": 0.3418,
+    "unit": "seconds",
+    "message": "Synthetic database response time is critically elevated",
+    "trace_id": "trace-0144",
+    "attributes": {
+      "environment": "testing",
+      "source": "synthetic",
+      "status": "error",
+      "sample_interval_seconds": 60,
+      "operation": "community_review_query"
+    }
+  },
+  {
+    "application_id": "saferoute-demo",
+    "service": "travel_news",
+    "signal_type": "metric",
+    "name": "travel_news_search_duration",
+    "timestamp": "2026-12-02T10:45:00Z",
+    "value": 1.6592,
+    "unit": "seconds",
+    "message": "Synthetic isolated latency spike for travel_news",
+    "trace_id": "trace-noise-0165",
+    "attributes": {
+      "environment": "testing",
+      "source": "synthetic",
+      "status": "slow",
+      "sample_type": "isolated_spike"
+    }
+  }
+]

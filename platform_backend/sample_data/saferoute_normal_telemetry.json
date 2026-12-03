@@ -1,0 +1,126 @@
+{
+    "application_id":  "mnvVSG4OG5aiDWkgh8D5",
+    "records":  [
+                    {
+                        "application_id":  "mnvVSG4OG5aiDWkgh8D5",
+                        "service":  "backend",
+                        "signal_type":  "metric",
+                        "name":  "api_response_time",
+                        "timestamp":  "2026-12-03T10:00:00Z",
+                        "value":  2.5,
+                        "unit":  "seconds",
+                        "message":  "Test telemetry record",
+                        "trace_id":  null,
+                        "attributes":  {
+                                           "environment":  "testing",
+                                           "status":  "success"
+                                       }
+                    },
+                    {
+                        "application_id":  "mnvVSG4OG5aiDWkgh8D5",
+                        "service":  "backend",
+                        "signal_type":  "metric",
+                        "name":  "api_response_time",
+                        "timestamp":  "2026-12-03T06:00:00Z",
+                        "value":  2.5,
+                        "unit":  "seconds",
+                        "message":  "Testing SQLite telemetry persistence",
+                        "trace_id":  null,
+                        "attributes":  {
+                                           "environment":  "testing",
+                                           "status":  "success"
+                                       }
+                    },
+                    {
+                        "application_id":  "mnvVSG4OG5aiDWkgh8D5",
+                        "service":  "backend",
+                        "signal_type":  "metric",
+                        "name":  "plan_request_duration",
+                        "timestamp":  "2026-12-03T07:08:31.339836Z",
+                        "value":  2.703,
+                        "unit":  "seconds",
+                        "message":  "SafeRoute plan endpoint executed",
+                        "trace_id":  null,
+                        "attributes":  {
+                                           "environment":  "testing",
+                                           "status":  "success"
+                                       }
+                    },
+                    {
+                        "application_id":  "mnvVSG4OG5aiDWkgh8D5",
+                        "service":  "weather_service",
+                        "signal_type":  "metric",
+                        "name":  "weather_lookup_duration",
+                        "timestamp":  "2026-12-03T11:59:28.957278Z",
+                        "value":  2.828,
+                        "unit":  "seconds",
+                        "message":  "SafeRoute Open-Meteo weather lookup",
+                        "trace_id":  null,
+                        "attributes":  {
+                                           "environment":  "testing",
+                                           "status":  "success"
+                                       }
+                    },
+                    {
+                        "application_id":  "mnvVSG4OG5aiDWkgh8D5",
+                        "service":  "safety_service",
+                        "signal_type":  "metric",
+                        "name":  "safety_analysis_duration",
+                        "timestamp":  "2026-12-03T11:59:28.990068Z",
+                        "value":  2.861,
+                        "unit":  "seconds",
+                        "message":  "SafeRoute safety analysis",
+                        "trace_id":  null,
+                        "attributes":  {
+                                           "environment":  "testing",
+                                           "status":  "success"
+                                       }
+                    },
+                    {
+                        "application_id":  "mnvVSG4OG5aiDWkgh8D5",
+                        "service":  "weather_service",
+                        "signal_type":  "metric",
+                        "name":  "weather_lookup_duration",
+                        "timestamp":  "2026-12-03T11:59:31.988808Z",
+                        "value":  2.952,
+                        "unit":  "seconds",
+                        "message":  "SafeRoute Open-Meteo weather lookup",
+                        "trace_id":  null,
+                        "attributes":  {
+                                           "environment":  "testing",
+                                           "status":  "success"
+                                       }
+                    },
+                    {
+                        "application_id":  "mnvVSG4OG5aiDWkgh8D5",
+                        "service":  "news_service",
+                        "signal_type":  "metric",
+                        "name":  "travel_news_duration",
+                        "timestamp":  "2026-12-03T11:59:33.611245Z",
+                        "value":  1.58,
+                        "unit":  "seconds",
+                        "message":  "SafeRoute travel news search",
+                        "trace_id":  null,
+                        "attributes":  {
+                                           "environment":  "testing",
+                                           "status":  "success"
+                                       }
+                    },
+                    {
+                        "application_id":  "mnvVSG4OG5aiDWkgh8D5",
+                        "service":  "backend",
+                        "signal_type":  "metric",
+                        "name":  "plan_request_duration",
+                        "timestamp":  "2026-12-03T11:59:33.669477Z",
+                        "value":  7.541,
+                        "unit":  "seconds",
+                        "message":  "SafeRoute plan endpoint executed",
+                        "trace_id":  null,
+                        "attributes":  {
+                                           "environment":  "testing",
+                                           "status":  "success"
+                                       }
+                    }
+                ],
+    "total_records":  8
+}
