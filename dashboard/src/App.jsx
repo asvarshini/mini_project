@@ -1,621 +1,618 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import axios from "axios";
+import {
+  FiActivity, FiAlertCircle, FiAlertTriangle, FiBarChart2, FiCheckCircle,
+  FiChevronRight, FiClock, FiDatabase, FiGitBranch, FiLayers, FiLifeBuoy,
+  FiLoader, FiRefreshCw, FiSearch, FiSettings, FiShield, FiZap
+} from "react-icons/fi";
 import "./App.css";
 
-import IncidentCard from "./components/IncidentCard";
-import MetricChart from "./components/MetricChart";
-import ServiceGraph from "./components/ServiceGraph";
-import EvidencePanel from "./components/EvidencePanel";
-
-const incidents = [
-  {
-    id: "INC-1024",
-    name: "High CPU Utilization",
-    service: "API Gateway",
-    severity: "Critical",
-    status: "Investigating",
-    time: "2 min ago",
-  },
-  {
-    id: "INC-1023",
-    name: "Unusual Memory Spike",
-    service: "Auth Service",
-    severity: "High",
-    status: "Monitoring",
-    time: "12 min ago",
-  },
-  {
-    id: "INC-1022",
-    name: "API Response Delay",
-    service: "Payment Service",
-    severity: "Medium",
-    status: "Resolved",
-    time: "35 min ago",
-  },
-  {
-    id: "INC-1021",
-    name: "Database Connection Warning",
-    service: "Database",
-    severity: "Low",
-    status: "Resolved",
-    time: "1 hr ago",
-  },
-  {
-    id: "INC-1020",
-    name: "Network Traffic Anomaly",
-    service: "Network",
-    severity: "High",
-    status: "Investigating",
-    time: "2 hrs ago",
-  },
+const APPLICATION_ID = "rootiq-incident-demo";
+const NAV_ITEMS = [
+  { id: "Overview", label: "Overview", icon: FiLayers },
+  { id: "Incidents", label: "Incidents", icon: FiAlertTriangle },
+  { id: "Anomalies", label: "Anomalies", icon: FiActivity },
+  { id: "Services", label: "Services", icon: FiGitBranch },
+  { id: "Analytics", label: "Analytics", icon: FiBarChart2 },
+  { id: "RCA Investigation", label: "RCA Investigation", icon: FiZap },
+];
+const SECONDARY_ITEMS = [
+  { id: "Settings", label: "Settings", icon: FiSettings },
+  { id: "Help", label: "Help & Support", icon: FiLifeBuoy },
 ];
 
-const navItems = [
-  { name: "Overview", icon: "◫" },
-  { name: "Incidents", icon: "⚠" },
-  { name: "Anomalies", icon: "⌁" },
-  { name: "Services", icon: "▦" },
-  { name: "Analytics", icon: "▥" },
-];
-
-const cpuData = [35, 48, 40, 62, 51, 70, 56, 65, 48, 78, 61, 72];
-const memoryData = [42, 45, 43, 50, 48, 57, 53, 61, 58, 66, 62, 70];
-const latencyData = [25, 32, 28, 40, 35, 48, 38, 55, 43, 50, 42, 60];
-
-function Icon({ children }) {
-  return <span className="nav-icon">{children}</span>;
+function safeArray(value) {
+  return Array.isArray(value) ? value : [];
 }
 
-function MetricCard({ title, value, change, description, icon, color }) {
+function formatNumber(value, digits = 0) {
+  return typeof value === "number" && Number.isFinite(value)
+    ? value.toFixed(digits)
+    : "—";
+}
+
+function formatTimestamp(value) {
+  if (!value) return "Timestamp unavailable";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return String(value);
+  return `${date.toLocaleString()} · ${date.toISOString().replace("T", " ").slice(0, 19)} UTC`;
+}
+
+function InlineText({ children }) {
+  const text = String(children ?? "");
+  const parts = text.split(/(\*\*.*?\*\*)/g);
+  return parts.map((part, index) =>
+    part.startsWith("**") && part.endsWith("**")
+      ? <strong key={index}>{part.slice(2, -2)}</strong>
+      : <span key={index}>{part}</span>
+  );
+}
+
+function Explanation({ value }) {
+  if (typeof value !== "string" || !value.trim()) {
+    return <EmptyState icon={FiZap} title="AI explanation unavailable" description="The structured RCA results are still available above." />;
+  }
+  const normalized = value
+    .replace(/\\\*/g, "*")
+    .replace(/\\-/g, "-")
+    .replace(/(\\d+)\\\./g, "$1.")
+    .replace(/\\_/g, "_");
+  const lines = normalized.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
   return (
-    <div className="metric-card">
-      <div className="metric-top">
-        <span className="metric-title">{title}</span>
-        <span className={`metric-icon ${color}`}>{icon}</span>
-      </div>
-
-      <div className="metric-value">{value}</div>
-
-      <div className="metric-bottom">
-        <span className="metric-change">{change}</span>
-        <span>{description}</span>
-      </div>
+    <div className="explanation-content">
+      {lines.map((line, index) => {
+        if (/^#{1,3}\s/.test(line)) {
+          return <h4 key={index}><InlineText>{line.replace(/^#{1,3}\s*/, "")}</InlineText></h4>;
+        }
+        if (/^\*\*[^*]+\*\*$/.test(line)) {
+          return <h4 key={index}><InlineText>{line}</InlineText></h4>;
+        }
+        if (/^[-•]\s/.test(line)) {
+          return <div className="explanation-bullet" key={index}><span>•</span><p><InlineText>{line.replace(/^[-•]\s*/, "")}</InlineText></p></div>;
+        }
+        if (/^\d+\.\s/.test(line)) {
+          return <div className="explanation-numbered" key={index}><span>{line.match(/^\d+/)[0]}</span><p><InlineText>{line.replace(/^\d+\.\s*/, "")}</InlineText></p></div>;
+        }
+        return <p key={index}><InlineText>{line}</InlineText></p>;
+      })}
     </div>
   );
 }
 
-function AreaChart({ data, color, label, unit }) {
-  const points = data
-    .map((value, index) => {
-      const x = (index / (data.length - 1)) * 600;
-      const y = 150 - value * 1.35;
-      return `${x},${y}`;
-    })
-    .join(" ");
-
-  const areaPoints = `0,150 ${points} 600,150`;
-
+function EmptyState({ icon: Icon = FiActivity, title, description, action }) {
   return (
-    <div className="chart-container">
-      <svg
-        viewBox="0 0 600 170"
-        className="chart-svg"
-        preserveAspectRatio="none"
-        role="img"
-        aria-label={`${label} chart`}
-      >
-        {[30, 70, 110, 150].map((y) => (
-          <line
-            key={y}
-            x1="0"
-            y1={y}
-            x2="600"
-            y2={y}
-            stroke="#263348"
-            strokeDasharray="4 5"
-          />
-        ))}
-
-        <defs>
-          <linearGradient
-            id={`gradient-${label}`}
-            x1="0"
-            y1="0"
-            x2="0"
-            y2="1"
-          >
-            <stop offset="0%" stopColor={color} stopOpacity="0.3" />
-            <stop offset="100%" stopColor={color} stopOpacity="0" />
-          </linearGradient>
-        </defs>
-
-        <polygon
-          points={areaPoints}
-          fill={`url(#gradient-${label})`}
-        />
-
-        <polyline
-          points={points}
-          fill="none"
-          stroke={color}
-          strokeWidth="3"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-
-        {data.map((value, index) => {
-          const x = (index / (data.length - 1)) * 600;
-          const y = 150 - value * 1.35;
-
-          return (
-            <circle
-              key={index}
-              cx={x}
-              cy={y}
-              r="3"
-              fill={color}
-            />
-          );
-        })}
-      </svg>
-
-      <div className="chart-labels">
-        {["10 AM", "11 AM", "12 PM", "1 PM", "2 PM", "3 PM"].map(
-          (time) => <span key={time}>{time}</span>
-        )}
-      </div>
-
-      <div className="chart-unit">{unit}</div>
+    <div className="empty-state">
+      <div className="empty-state-icon"><Icon /></div>
+      <h3>{title}</h3>
+      <p>{description}</p>
+      {action}
     </div>
   );
+}
+
+function SectionTitle({ eyebrow, title, description, action }) {
+  return (
+    <div className="section-title-row">
+      <div>
+        {eyebrow && <div className="eyebrow">{eyebrow}</div>}
+        <h2>{title}</h2>
+        {description && <p>{description}</p>}
+      </div>
+      {action}
+    </div>
+  );
+}
+
+function StatCard({ label, value, detail, icon: Icon, tone = "violet" }) {
+  return (
+    <article className="stat-card">
+      <div className={`stat-icon ${tone}`}><Icon /></div>
+      <div className="stat-copy">
+        <span className="stat-label">{label}</span>
+        <strong className="stat-value">{value}</strong>
+        <span className="stat-detail">{detail}</span>
+      </div>
+    </article>
+  );
+}
+
+function Panel({ title, subtitle, action, className = "", children }) {
+  return (
+    <section className={`panel ${className}`}>
+      {(title || subtitle || action) && (
+        <div className="panel-heading">
+          <div>
+            {title && <h3>{title}</h3>}
+            {subtitle && <p>{subtitle}</p>}
+          </div>
+          {action}
+        </div>
+      )}
+      {children}
+    </section>
+  );
+}
+
+function ScoreBar({ value }) {
+  const score = typeof value === "number" ? Math.max(0, Math.min(100, value)) : 0;
+  return <div className="score-track"><span style={{ width: `${score}%` }} /></div>;
+}
+
+function CandidateList({ candidates }) {
+  if (!candidates.length) {
+    return <EmptyState icon={FiShield} title="No root-cause candidates" description="Run an analysis to see ranked candidates from the RCA engine." />;
+  }
+  return (
+    <div className="candidate-list">
+      {candidates.map((candidate, index) => (
+        <article className={`candidate-card ${index === 0 ? "candidate-primary" : ""}`} key={`${candidate.service || "service"}-${index}`}>
+          <div className="candidate-topline">
+            <span className="rank-badge">#{candidate.rank ?? index + 1}</span>
+            <span className="candidate-service">{candidate.service || "Unknown service"}</span>
+            {index === 0 && <span className="candidate-tag">Top-ranked candidate</span>}
+          </div>
+          <div className="candidate-score-row">
+            <div><strong>{formatNumber(candidate.score, 2)}</strong><span>Relative score</span></div>
+            <div className="candidate-bar"><ScoreBar value={candidate.score} /></div>
+          </div>
+          {candidate.hypothesis && <p className="candidate-hypothesis">{candidate.hypothesis}</p>}
+          {safeArray(candidate.reasons).length > 0 && (
+            <div className="reason-list">
+              {candidate.reasons.map((reason, i) => (
+                <span key={i}>{typeof reason === "string" ? reason : (reason?.description || reason?.reason || JSON.stringify(reason))}</span>
+              ))}
+            </div>
+          )}
+          {candidate.uncertainty && <p className="muted-note">{candidate.uncertainty}</p>}
+        </article>
+      ))}
+    </div>
+  );
+}
+
+function RecommendationList({ recommendations }) {
+  if (!recommendations.length) {
+    return <p className="muted-empty">No recommendations were returned by this analysis.</p>;
+  }
+  return (
+    <div className="recommendation-list">
+      {recommendations.map((item, index) => (
+        <article className="recommendation-item" key={index}>
+          <div className="recommendation-icon"><FiZap /></div>
+          <div className="recommendation-body">
+            <div className="recommendation-meta">
+              <strong>{item.related_service || "Service not specified"}</strong>
+              {item.priority && <span className={`priority priority-${String(item.priority).toLowerCase()}`}>{item.priority} priority</span>}
+            </div>
+            <p>{item.action || "No action description provided."}</p>
+            {item.reason && <small>{item.reason}</small>}
+            {safeArray(item.supporting_evidence).length > 0 && (
+              <div className="evidence-tags">{item.supporting_evidence.map((e, i) => <span key={i}>{String(e)}</span>)}</div>
+            )}
+          </div>
+        </article>
+      ))}
+    </div>
+  );
+}
+
+function AnomalyTable({ anomalies, compact = false }) {
+  if (!anomalies.length) {
+    return <EmptyState icon={FiActivity} title="No anomaly evidence available" description="Run RCA to populate this table with anomaly observations returned by the engine." />;
+  }
+  const rows = compact ? anomalies.slice(0, 6) : anomalies;
+  return (
+    <div className="table-wrap">
+      <table className="data-table">
+        <thead><tr><th>Service</th><th>Metric</th><th>Observed at</th><th>Mean</th><th>Samples</th></tr></thead>
+        <tbody>
+          {rows.map((item, index) => (
+            <tr key={`${item.service || "service"}-${item.metric || "metric"}-${item.timestamp || index}`}>
+              <td><span className="service-cell"><span className="tiny-dot" />{item.service || "—"}</span></td>
+              <td className="metric-name">{item.metric || "—"}</td>
+              <td className="timestamp-cell">{formatTimestamp(item.timestamp)}</td>
+              <td>{item.details && typeof item.details.mean === "number" ? formatNumber(item.details.mean, 3) : "—"}</td>
+              <td>{item.details?.count ?? "—"}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {compact && anomalies.length > rows.length && <div className="table-footnote">Showing {rows.length} of {anomalies.length} anomaly observations.</div>}
+    </div>
+  );
+}
+
+function DistributionBars({ items, emptyText }) {
+  if (!items.length) return <p className="muted-empty">{emptyText || "No distribution data available yet."}</p>;
+  const max = Math.max(...items.map((item) => item.count), 1);
+  return (
+    <div className="distribution-list">
+      {items.map((item) => (
+        <div className="distribution-row" key={item.label}>
+          <div className="distribution-label"><span>{item.label}</span><strong>{item.count}</strong></div>
+          <div className="distribution-track"><span style={{ width: `${(item.count / max) * 100}%` }} /></div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function buildCounts(records, key) {
+  const counts = new Map();
+  records.forEach((record) => {
+    const label = record?.[key] || "Unspecified";
+    counts.set(label, (counts.get(label) || 0) + 1);
+  });
+  return [...counts.entries()].map(([label, count]) => ({ label, count })).sort((a, b) => b.count - a.count);
 }
 
 function Dashboard() {
   const [activePage, setActivePage] = useState("Overview");
-  const [search, setSearch] = useState("");
-  const [period, setPeriod] = useState("Last 6 hours");
-  const [notificationOpen, setNotificationOpen] = useState(false);
+  const [rcaResult, setRcaResult] = useState(null);
+  const [rcaLoading, setRcaLoading] = useState(false);
+  const [rcaError, setRcaError] = useState("");
+  const [anomalySearch, setAnomalySearch] = useState("");
+  const [lastRunAt, setLastRunAt] = useState(null);
 
-  const filteredIncidents = incidents.filter((incident) =>
-    `${incident.id} ${incident.name} ${incident.service} ${incident.severity}`
-      .toLowerCase()
-      .includes(search.toLowerCase())
+  const diagnosis = rcaResult?.diagnosis || {};
+  const metadata = diagnosis.pipeline_metadata || {};
+  const anomalies = safeArray(diagnosis.anomalies);
+  const candidates = safeArray(diagnosis.probable_root_causes);
+  const recommendations = safeArray(diagnosis.recommendations);
+  const services = safeArray(diagnosis.affected_services).map((item) =>
+    typeof item === "string" ? item : (item?.service || item?.name || "Unknown service")
+  );
+  const explanation = diagnosis.ai_explanation || {};
+  const serviceCounts = useMemo(() => buildCounts(anomalies, "service"), [anomalies]);
+  const metricCounts = useMemo(() => buildCounts(anomalies, "metric"), [anomalies]);
+  const filteredAnomalies = useMemo(() => {
+    const query = anomalySearch.trim().toLowerCase();
+    if (!query) return anomalies;
+    return anomalies.filter((item) =>
+      `${item.service || ""} ${item.metric || ""} ${item.timestamp || ""}`.toLowerCase().includes(query)
+    );
+  }, [anomalies, anomalySearch]);
+
+  async function runRcaAnalysis() {
+    setRcaLoading(true);
+    setRcaError("");
+    try {
+      const response = await axios.post(`/api/v1/rca/${APPLICATION_ID}/analyze`);
+      if (!response.data || typeof response.data !== "object" || !response.data.diagnosis) {
+        throw new Error("The RCA API response did not contain a diagnosis object.");
+      }
+      setRcaResult(response.data);
+      setLastRunAt(new Date());
+    } catch (error) {
+      const detail = error.response?.data?.detail;
+      setRcaError(typeof detail === "string" ? detail : (error.message || "RCA analysis failed."));
+    } finally {
+      setRcaLoading(false);
+    }
+  }
+
+  const hasAnalysis = Boolean(rcaResult);
+  const pageDescriptions = {
+    Overview: "A clear view of the latest root-cause analysis and telemetry evidence.",
+    Incidents: "Review the telemetry supplied to the incident analysis—without inventing incident records.",
+    Anomalies: "Inspect the anomaly observations identified by the RCA engine.",
+    Services: "Explore affected services and their ranked root-cause evidence.",
+    Analytics: "Compare anomaly distribution and relative RCA rankings from the latest analysis.",
+    "RCA Investigation": "Review ranked hypotheses, evidence, recommendations and the AI explanation.",
+    Settings: "Project configuration and integration details.",
+    Help: "How to interpret RootIQ analysis results."
+  };
+
+  const runButton = (
+    <button className="primary-button" onClick={runRcaAnalysis} disabled={rcaLoading}>
+      {rcaLoading ? <FiLoader className="spin" /> : <FiZap />}
+      {rcaLoading ? "Analyzing telemetry…" : hasAnalysis ? "Run analysis again" : "Run RCA analysis"}
+    </button>
   );
 
-  const visibleIncidents =
-    activePage === "Incidents"
-      ? filteredIncidents
-      : filteredIncidents.slice(0, 5);
+  function renderOverview() {
+    return (
+      <>
+        <section className="hero-panel">
+          <div className="hero-copy">
+            <div className="hero-kicker"><span className="hero-pulse" /> ROOT CAUSE INTELLIGENCE</div>
+            <h2>Find the signal behind the failure.</h2>
+            <p>Compare incident telemetry against a normal baseline, identify unusual behaviour, and inspect evidence-backed root-cause candidates.</p>
+            <div className="hero-actions">{runButton}<span className="hero-hint"><FiDatabase /> Dataset: synthetic telemetry replay</span></div>
+          </div>
+          <div className="hero-visual" aria-hidden="true">
+            <div className="orbit orbit-one" /><div className="orbit orbit-two" />
+            <div className="core-orb"><FiActivity /></div>
+            <span className="orbit-node node-a"><FiDatabase /></span>
+            <span className="orbit-node node-b"><FiGitBranch /></span>
+            <span className="orbit-node node-c"><FiZap /></span>
+          </div>
+        </section>
+
+        {rcaError && <div className="error-banner"><FiAlertCircle /><div><strong>Analysis could not be completed</strong><p>{rcaError}</p></div></div>}
+
+        <div className="stats-grid">
+          <StatCard label="Incident telemetry" value={metadata.input_records ?? "—"} detail="Records in analyzed incident window" icon={FiDatabase} tone="violet" />
+          <StatCard label="Baseline telemetry" value={metadata.baseline_records ?? "—"} detail="Records used for normal comparison" icon={FiLayers} tone="blue" />
+          <StatCard label="Anomalies detected" value={metadata.detected_anomalies ?? (hasAnalysis ? anomalies.length : "—")} detail="Observations returned by RCA" icon={FiActivity} tone="amber" />
+          <StatCard label="Services analyzed" value={metadata.dependency_services ?? (hasAnalysis ? services.length : "—")} detail="Services in the analysis result" icon={FiGitBranch} tone="green" />
+        </div>
+
+        <div className="content-grid overview-grid">
+          <Panel title="Root-cause candidates" subtitle="Relative heuristic ranking from the RCA engine" action={<button className="text-button" onClick={() => setActivePage("RCA Investigation")}>Full investigation <FiChevronRight /></button>}>
+            {hasAnalysis ? <CandidateList candidates={candidates.slice(0, 3)} /> : <EmptyState icon={FiShield} title="Analysis has not been run" description="Run RCA to see ranked probable root-cause candidates." action={runButton} />}
+          </Panel>
+          <Panel title="Anomaly distribution" subtitle="Count of returned observations by service">
+            {hasAnalysis ? <DistributionBars items={serviceCounts} emptyText="No anomaly distribution was returned." /> : <EmptyState icon={FiBarChart2} title="Waiting for analysis" description="Service-level anomaly counts will appear here." />}
+          </Panel>
+        </div>
+
+        <Panel title="Latest anomaly evidence" subtitle="A sample of anomaly observations returned by the engine" action={<button className="text-button" onClick={() => setActivePage("Anomalies")}>View all <FiChevronRight /></button>}>
+          {hasAnalysis ? <AnomalyTable anomalies={anomalies} compact /> : <EmptyState icon={FiActivity} title="No analysis data yet" description="The evidence table will populate after a successful RCA run." />}
+        </Panel>
+
+        <div className="provenance-note"><FiShield /><p><strong>Data integrity:</strong> this dashboard displays values returned by the backend. The current demonstration uses a synthetic telemetry dataset replay; it is not a live production monitoring feed.</p></div>
+      </>
+    );
+  }
+
+  function renderIncidents() {
+    return (
+      <>
+        <div className="stats-grid stats-grid-three">
+          <StatCard label="Incident telemetry records" value={metadata.input_records ?? "—"} detail="Input records in the incident dataset" icon={FiDatabase} tone="violet" />
+          <StatCard label="Baseline records" value={metadata.baseline_records ?? "—"} detail="Normal reference records" icon={FiLayers} tone="blue" />
+          <StatCard label="Anomaly observations" value={hasAnalysis ? anomalies.length : "—"} detail="Evidence detected in the incident input" icon={FiAlertTriangle} tone="amber" />
+        </div>
+        <Panel title="Incident data" subtitle="What the current API provides">
+          {hasAnalysis ? (
+            <>
+              <div className="notice-card"><FiInfoIcon /><div><strong>Telemetry records are not individual incidents.</strong><p>The current RCA endpoint returns the number of incident telemetry records and anomaly evidence. It does not return incident IDs, incident titles, severity levels, lifecycle status or incident timestamps as separate incident objects. RootIQ therefore does not fabricate an incident list.</p></div></div>
+              <div className="detail-grid">
+                <div><span>Application</span><strong>{rcaResult.application_id || APPLICATION_ID}</strong></div>
+                <div><span>Analysis status</span><strong>{diagnosis.incident_status || rcaResult.status || "Completed"}</strong></div>
+                <div><span>Incident input records</span><strong>{metadata.input_records ?? "—"}</strong></div>
+                <div><span>Baseline input records</span><strong>{metadata.baseline_records ?? "—"}</strong></div>
+              </div>
+              <h4 className="subsection-heading">Anomaly evidence associated with this analysis</h4>
+              <AnomalyTable anomalies={anomalies} />
+            </>
+          ) : <EmptyState icon={FiDatabase} title="No incident analysis loaded" description="Run RCA to load the incident and baseline telemetry metadata." action={runButton} />}
+        </Panel>
+      </>
+    );
+  }
+
+  function renderAnomalies() {
+    return (
+      <>
+        <div className="stats-grid stats-grid-three">
+          <StatCard label="Detected observations" value={hasAnalysis ? anomalies.length : "—"} detail="Anomaly records returned by RCA" icon={FiActivity} tone="amber" />
+          <StatCard label="Services represented" value={hasAnalysis ? serviceCounts.length : "—"} detail="Distinct services with anomaly evidence" icon={FiGitBranch} tone="blue" />
+          <StatCard label="Metrics represented" value={hasAnalysis ? metricCounts.length : "—"} detail="Distinct metrics with anomaly evidence" icon={FiBarChart2} tone="violet" />
+        </div>
+        <Panel title="Anomaly observations" subtitle="Filter by service, metric or timestamp" action={<div className="search-field"><FiSearch /><input value={anomalySearch} onChange={(event) => setAnomalySearch(event.target.value)} placeholder="Search evidence…" /></div>}>
+          {hasAnalysis ? <AnomalyTable anomalies={filteredAnomalies} /> : <EmptyState icon={FiActivity} title="No anomaly data yet" description="Run RCA to populate anomaly evidence from the backend." action={runButton} />}
+          {hasAnalysis && <div className="table-footnote">Showing {filteredAnomalies.length} of {anomalies.length} returned anomaly observations. Severity labels are not shown because the API does not currently provide them.</div>}
+        </Panel>
+      </>
+    );
+  }
+
+  function renderServices() {
+    return (
+      <>
+        <div className="stats-grid stats-grid-three">
+          <StatCard label="Services analyzed" value={metadata.dependency_services ?? (hasAnalysis ? services.length : "—")} detail="Services in RCA output" icon={FiGitBranch} tone="blue" />
+          <StatCard label="Dependency relationships" value={metadata.dependency_relationships ?? "—"} detail="Relationship count returned by engine" icon={FiLayers} tone="violet" />
+          <StatCard label="Affected services" value={hasAnalysis ? services.length : "—"} detail="Services identified in diagnosis" icon={FiAlertTriangle} tone="amber" />
+        </div>
+        <Panel title="Service investigation" subtitle="Service names and evidence from the latest RCA result">
+          {hasAnalysis ? (
+            <>
+              <div className="service-list">
+                {services.map((service) => {
+                  const candidate = candidates.find((item) => item.service === service);
+                  const anomalyCount = anomalies.filter((item) => item.service === service).length;
+                  return (
+                    <article className="service-row" key={service}>
+                      <div className="service-avatar"><FiDatabase /></div>
+                      <div className="service-main"><strong>{service}</strong><span>{anomalyCount} anomaly observations</span></div>
+                      <div className="service-result">{candidate ? <><span className="service-rank">Rank #{candidate.rank ?? candidates.indexOf(candidate) + 1}</span><strong>{formatNumber(candidate.score, 2)}</strong><small>relative score</small></> : <span className="muted-note">No ranked candidate</span>}</div>
+                    </article>
+                  );
+                })}
+              </div>
+              <div className="notice-card topology-note"><FiGitBranch /><div><strong>Dependency topology is not included in the current API response.</strong><p>The backend reports {metadata.dependency_relationships ?? "an unspecified number of"} dependency relationships, but does not return source/target edge details here. This page shows the grounded service inventory rather than drawing an invented dependency graph.</p></div></div>
+            </>
+          ) : <EmptyState icon={FiGitBranch} title="No service analysis loaded" description="Run RCA to inspect affected services and ranked candidates." action={runButton} />}
+        </Panel>
+      </>
+    );
+  }
+
+  function renderAnalytics() {
+    return (
+      <>
+        <div className="stats-grid stats-grid-three">
+          <StatCard label="Anomaly observations" value={hasAnalysis ? anomalies.length : "—"} detail="Total returned observations" icon={FiActivity} tone="amber" />
+          <StatCard label="Distinct services" value={hasAnalysis ? serviceCounts.length : "—"} detail="Services with anomaly observations" icon={FiGitBranch} tone="blue" />
+          <StatCard label="Distinct metrics" value={hasAnalysis ? metricCounts.length : "—"} detail="Metrics represented in evidence" icon={FiBarChart2} tone="violet" />
+        </div>
+        <div className="content-grid">
+          <Panel title="Anomalies by service" subtitle="Distribution of returned anomaly observations">
+            {hasAnalysis ? <DistributionBars items={serviceCounts} /> : <EmptyState title="No analytics yet" description="Run RCA to calculate distributions." action={runButton} />}
+          </Panel>
+          <Panel title="Anomalies by metric" subtitle="Metric names present in the RCA evidence">
+            {hasAnalysis ? <DistributionBars items={metricCounts} /> : <EmptyState title="No analytics yet" description="Run RCA to calculate metric distributions." />}
+          </Panel>
+        </div>
+        <Panel title="Root-cause ranking" subtitle="Relative heuristic scores—not probabilities">
+          {hasAnalysis ? <CandidateList candidates={candidates} /> : <EmptyState icon={FiShield} title="No ranking available" description="Candidate rankings will appear after analysis." />}
+        </Panel>
+        <div className="provenance-note"><FiInfoIcon /><p>These analytics are computed from the anomaly records and candidate scores returned by the RCA API. The current response does not provide a continuous time-series dataset, so no fabricated latency or CPU trend charts are shown.</p></div>
+      </>
+    );
+  }
+
+  function renderInvestigation() {
+    return (
+      <>
+        <div className="investigation-banner">
+          <div><div className="eyebrow">DIAGNOSTIC WORKSPACE</div><h2>Root-cause investigation</h2><p>Evidence, ranking and recommended next actions for the selected telemetry replay.</p></div>
+          {runButton}
+        </div>
+        {rcaError && <div className="error-banner"><FiAlertCircle /><div><strong>Analysis error</strong><p>{rcaError}</p></div></div>}
+        {hasAnalysis ? (
+          <>
+            <div className="diagnosis-summary">
+              <div className="summary-icon"><FiZap /></div>
+              <div><span className="eyebrow">ENGINE SUMMARY</span><h3>{diagnosis.summary || "Analysis completed"}</h3><p>Application: {rcaResult.application_id || APPLICATION_ID} · Status: {rcaResult.status || "completed"}</p></div>
+            </div>
+            <Panel title="Probable root causes" subtitle="Ordered by relative heuristic score">
+              <CandidateList candidates={candidates} />
+            </Panel>
+            <Panel title="Recommended actions" subtitle="Suggested investigation steps from the recommendation engine">
+              <RecommendationList recommendations={recommendations} />
+            </Panel>
+            <Panel title="AI-generated explanation" subtitle={explanation.model ? `Generated with ${explanation.model}` : "Natural-language interpretation of the structured diagnosis"}>
+              {explanation.status === "success" ? <Explanation value={explanation.explanation} /> : <EmptyState icon={FiZap} title="AI explanation unavailable" description="Structured RCA findings are available; the language-model explanation was not returned successfully." />}
+            </Panel>
+            <div className="provenance-note"><FiShield /><p>{diagnosis.confidence_note || "Root-cause scores are heuristic rankings. Correlation does not establish causation."}</p></div>
+          </>
+        ) : (
+          <Panel>
+            <EmptyState icon={FiShield} title="No investigation to display" description="Run the analysis to generate root-cause candidates, supporting evidence and recommendations." action={runButton} />
+          </Panel>
+        )}
+      </>
+    );
+  }
+
+  function renderSettings() {
+    return (
+      <Panel title="Project configuration" subtitle="Current demonstration integration">
+        <div className="detail-grid">
+          <div><span>Project</span><strong>RootIQ</strong></div>
+          <div><span>Application ID</span><strong>{APPLICATION_ID}</strong></div>
+          <div><span>Analysis endpoint</span><strong>POST /api/v1/rca/{APPLICATION_ID}/analyze</strong></div>
+          <div><span>Data source</span><strong>Synthetic telemetry replay</strong></div>
+          <div><span>Frontend</span><strong>React + Vite</strong></div>
+          <div><span>Backend</span><strong>FastAPI</strong></div>
+        </div>
+        <div className="notice-card"><FiShield /><div><strong>Backend connection is preserved.</strong><p>The dashboard calls the existing RCA endpoint through the Vite /api proxy. No backend route or RCA engine code is modified by this frontend.</p></div></div>
+      </Panel>
+    );
+  }
+
+  function renderHelp() {
+    return (
+      <Panel title="Using RootIQ" subtitle="A quick guide to interpreting the dashboard">
+        <div className="help-list">
+          <article><span>01</span><div><strong>Run RCA analysis</strong><p>The backend compares stored incident telemetry with the normal baseline and returns a diagnosis.</p></div></article>
+          <article><span>02</span><div><strong>Inspect anomalies</strong><p>Review the service, metric, timestamp and statistical details returned for each anomaly observation.</p></div></article>
+          <article><span>03</span><div><strong>Review candidate ranking</strong><p>Scores are relative heuristic rankings. They are not probabilities or proof of causation.</p></div></article>
+          <article><span>04</span><div><strong>Follow recommendations</strong><p>Use the suggested actions as investigation leads and validate them against the real system.</p></div></article>
+        </div>
+        <div className="provenance-note"><FiInfoIcon /><p>The current demo uses synthetic historical telemetry replay. It should not be described as live production monitoring.</p></div>
+      </Panel>
+    );
+  }
+
+  const pageRenderer = {
+    Overview: renderOverview,
+    Incidents: renderIncidents,
+    Anomalies: renderAnomalies,
+    Services: renderServices,
+    Analytics: renderAnalytics,
+    "RCA Investigation": renderInvestigation,
+    Settings: renderSettings,
+    Help: renderHelp,
+  };
+
+  const activeNav = [...NAV_ITEMS, ...SECONDARY_ITEMS].find((item) => item.id === activePage);
+  const ActiveIcon = activeNav?.icon || FiActivity;
 
   return (
-    <div className="app">
+    <div className="rootiq-app">
       <aside className="sidebar">
-        <div className="brand">
-          <div className="brand-logo">R</div>
-          <div>
-            <h2>RootIQ</h2>
-            <span>INTELLIGENCE PLATFORM</span>
-          </div>
+        <div className="brand-lockup">
+          <div className="brand-mark"><FiActivity /></div>
+          <div><strong>RootIQ</strong><span>INTELLIGENT RCA PLATFORM</span></div>
         </div>
 
-        <div className="workspace">
-          <span className="workspace-dot"></span>
-          <div>
-            <strong>Production</strong>
-            <small>Workspace</small>
-          </div>
-          <span className="workspace-arrow">⌄</span>
+        <div className="workspace-switcher">
+          <div className="workspace-symbol"><FiLayers /></div>
+          <div><span>WORKSPACE</span><strong>RootIQ Demo</strong></div>
+          <span className="workspace-chevron">⌄</span>
         </div>
 
-        <div className="menu-label">MAIN MENU</div>
-
-        <nav className="navigation">
-          {navItems.map((item) => (
-            <button
-              key={item.name}
-              className={`nav-item ${
-                activePage === item.name ? "active" : ""
-              }`}
-              onClick={() => setActivePage(item.name)}
-            >
-              <Icon>{item.icon}</Icon>
-              <span>{item.name}</span>
-              {item.name === "Incidents" && (
-                <span className="nav-count">5</span>
-              )}
-            </button>
-          ))}
+        <div className="nav-caption">WORKSPACE</div>
+        <nav className="side-nav" aria-label="Main navigation">
+          {NAV_ITEMS.map((item) => {
+            const Icon = item.icon;
+            return (
+              <button key={item.id} className={`nav-link ${activePage === item.id ? "selected" : ""}`} onClick={() => setActivePage(item.id)}>
+                <Icon /><span>{item.label}</span>{activePage === item.id && <span className="nav-active-mark" />}
+              </button>
+            );
+          })}
         </nav>
 
-        <div className="menu-label tools-label">PREFERENCES</div>
-
-        <nav className="navigation">
-          <button
-            className={`nav-item ${
-              activePage === "Settings" ? "active" : ""
-            }`}
-            onClick={() => setActivePage("Settings")}
-          >
-            <Icon>⚙</Icon>
-            <span>Settings</span>
-          </button>
-
-          <button
-            className={`nav-item ${
-              activePage === "Help" ? "active" : ""
-            }`}
-            onClick={() => setActivePage("Help")}
-          >
-            <Icon>?</Icon>
-            <span>Help & Support</span>
-          </button>
+        <div className="nav-caption preferences-caption">PREFERENCES</div>
+        <nav className="side-nav" aria-label="Preferences">
+          {SECONDARY_ITEMS.map((item) => {
+            const Icon = item.icon;
+            return <button key={item.id} className={`nav-link ${activePage === item.id ? "selected" : ""}`} onClick={() => setActivePage(item.id)}><Icon /><span>{item.label}</span></button>;
+          })}
         </nav>
 
         <div className="sidebar-bottom">
-          <div className="upgrade-card">
-            <div className="upgrade-icon">✦</div>
-            <strong>RootIQ Intelligence</strong>
-            <p>Monitor your infrastructure with smarter insights.</p>
-            <button onClick={() => setActivePage("Analytics")}>
-              Explore Analytics →
-            </button>
+          <div className="sidebar-status-card">
+            <div className="status-card-icon"><FiShield /></div>
+            <strong>Evidence first.</strong>
+            <p>Every displayed finding is tied to the analysis response.</p>
+            <button onClick={() => setActivePage("RCA Investigation")}>Open investigation <FiChevronRight /></button>
           </div>
-
-          <div className="profile">
-            <div className="avatar">AD</div>
-            <div className="profile-info">
-              <strong>Admin User</strong>
-              <small>Administrator</small>
-            </div>
-            <span className="profile-menu">•••</span>
-          </div>
+          <div className="sidebar-footer"><span className="footer-avatar">R</span><div><strong>RootIQ workspace</strong><small>Demonstration environment</small></div></div>
         </div>
       </aside>
 
-      <main className="main-content">
+      <main className="main-area">
         <header className="topbar">
-          <div className="breadcrumb">
-            <span>RootIQ</span>
-            <span className="breadcrumb-divider">/</span>
-            <strong>{activePage}</strong>
-          </div>
-
-          <div className="topbar-right">
-            <div className="system-status">
-              <span className="status-dot"></span>
-              All systems operational
-            </div>
-
-            <button
-              className="notification-button"
-              onClick={() => setNotificationOpen(!notificationOpen)}
-              aria-label="Toggle notifications"
-            >
-              ♧
-              <span className="notification-dot"></span>
-            </button>
-
-            {notificationOpen && (
-              <div className="notification-panel">
-                <strong>Notifications</strong>
-                <p>You have 5 recent incidents to review.</p>
-                <button
-                  onClick={() => {
-                    setActivePage("Incidents");
-                    setNotificationOpen(false);
-                  }}
-                >
-                  View incidents
-                </button>
-              </div>
-            )}
+          <div className="breadcrumb"><span>RootIQ</span><FiChevronRight /><strong>{activePage}</strong></div>
+          <div className="topbar-meta">
+            <span className={`connection-pill ${hasAnalysis ? "connected" : ""}`}><span />{hasAnalysis ? "Analysis loaded" : "Awaiting analysis"}</span>
+            <span className="application-label"><FiDatabase /> {APPLICATION_ID}</span>
           </div>
         </header>
 
-        <section className="page-content">
+        <div className="page-shell">
           <div className="page-heading">
-            <div>
-              <div className="eyebrow">MONITORING CENTER</div>
-              <h1>
-                {activePage === "Overview" ? "System Overview" : activePage}
-              </h1>
-              <p>
-                Monitor your infrastructure health and detect issues in real
-                time.
-              </p>
+            <div className="page-heading-icon"><ActiveIcon /></div>
+            <div className="page-heading-copy">
+              <div className="eyebrow">ROOTIQ / MONITORING CENTER</div>
+              <h1>{activePage}</h1>
+              <p>{pageDescriptions[activePage]}</p>
             </div>
-
-            <div className="heading-actions">
-              <select
-                value={period}
-                onChange={(event) => setPeriod(event.target.value)}
-              >
-                <option>Last 6 hours</option>
-                <option>Last 24 hours</option>
-                <option>Last 7 days</option>
-              </select>
-
-              <button
-                className="refresh-button"
-                onClick={() => {
-                  setSearch("");
-                  setPeriod("Last 6 hours");
-                }}
-              >
-                ↻ Refresh
-              </button>
+            <div className="page-heading-actions">
+              {lastRunAt && <span className="last-run"><FiClock /> Last run {lastRunAt.toLocaleTimeString()}</span>}
+              {activePage !== "Overview" && activePage !== "Settings" && activePage !== "Help" && runButton}
             </div>
           </div>
 
-          {activePage === "Settings" || activePage === "Help" ? (
-            <div className="empty-page">
-              <div className="empty-icon">
-                {activePage === "Settings" ? "⚙" : "?"}
-              </div>
-              <h2>{activePage}</h2>
-              <p>
-                {activePage === "Settings"
-                  ? "Workspace configuration and monitoring preferences."
-                  : "RootIQ support and documentation."}
-              </p>
-              <button onClick={() => setActivePage("Overview")}>
-                Return to Overview
-              </button>
-            </div>
-          ) : (
-            <>
-              <div className="metrics-grid">
-                <MetricCard
-                  title="Total Incidents"
-                  value="128"
-                  change="+12.5%"
-                  description="vs previous period"
-                  icon="⚠"
-                  color="purple"
-                />
+          {rcaLoading && <div className="loading-banner"><FiLoader className="spin" /><span>Running the RCA pipeline against stored baseline and incident telemetry…</span></div>}
+          {pageRenderer[activePage]?.()}
 
-                <MetricCard
-                  title="Detected Anomalies"
-                  value="34"
-                  change="+8.2%"
-                  description="vs previous period"
-                  icon="⌁"
-                  color="orange"
-                />
-
-                <MetricCard
-                  title="Affected Services"
-                  value="06"
-                  change="-2.4%"
-                  description="vs previous period"
-                  icon="▦"
-                  color="blue"
-                />
-
-                <div className="metric-card health-card">
-                  <div className="metric-top">
-                    <span className="metric-title">System Health</span>
-                    <span className="metric-icon green">♥</span>
-                  </div>
-                  <div className="health-value">98.5%</div>
-                  <div className="health-progress">
-                    <div className="health-progress-fill"></div>
-                  </div>
-                  <div className="health-caption">
-                    <span className="health-dot"></span>
-                    Excellent performance
-                  </div>
-                </div>
-              </div>
-
-              <div className="section-heading">
-                <div>
-                  <h2>Performance Metrics</h2>
-                  <p>Infrastructure performance over time</p>
-                </div>
-                <span className="live-indicator">
-                  <span className="status-dot"></span> LIVE DATA
-                </span>
-              </div>
-
-              <div className="charts-grid">
-                <div className="chart-card">
-                  <div className="chart-header">
-                    <div>
-                      <h3>CPU Usage</h3>
-                      <p>Processor utilization</p>
-                    </div>
-                    <span className="chart-icon purple">▥</span>
-                  </div>
-                  <div className="chart-stat">
-                    68.4% <span>+4.2%</span>
-                  </div>
-                  <AreaChart
-                    data={cpuData}
-                    color="#9B83FF"
-                    label="cpu"
-                    unit="CPU utilization (%)"
-                  />
-                </div>
-
-                <div className="chart-card">
-                  <div className="chart-header">
-                    <div>
-                      <h3>Memory Usage</h3>
-                      <p>RAM utilization</p>
-                    </div>
-                    <span className="chart-icon blue">▥</span>
-                  </div>
-                  <div className="chart-stat">
-                    72.8% <span>+2.1%</span>
-                  </div>
-                  <AreaChart
-                    data={memoryData}
-                    color="#42B9F4"
-                    label="memory"
-                    unit="Memory utilization (%)"
-                  />
-                </div>
-
-                <div className="chart-card full-chart">
-                  <div className="chart-header">
-                    <div>
-                      <h3>API Latency</h3>
-                      <p>Average response time</p>
-                    </div>
-                    <span className="chart-icon orange">◷</span>
-                  </div>
-                  <div className="chart-stat">
-                    124 ms <span>+3.8%</span>
-                  </div>
-                  <AreaChart
-                    data={latencyData}
-                    color="#F6A45C"
-                    label="latency"
-                    unit="Response time (ms)"
-                  />
-                </div>
-              </div>
-
-              <div className="section-heading">
-                <div>
-                  <h2>RootIQ Components</h2>
-                  <p>Additional monitoring and investigation panels</p>
-                </div>
-              </div>
-
-              <div className="charts-grid">
-                <MetricChart
-                  title="System Performance"
-                  value="92"
-                  unit="%"
-                  data={[40, 60, 50, 80, 70, 90, 92]}
-                />
-
-                <ServiceGraph
-                  services={[
-                    { name: "API Server", status: "Online" },
-                    { name: "Database", status: "Online" },
-                    { name: "Network", status: "Warning" },
-                  ]}
-                />
-
-                <IncidentCard
-                  incident={{
-                    title: "Unusual Network Activity",
-                    description: "Suspicious traffic detected.",
-                    severity: "High",
-                    status: "Investigating",
-                  }}
-                />
-
-                <EvidencePanel
-                  evidence={[
-                    {
-                      title: "Network Log",
-                      description: "Sample network activity record",
-                    },
-                    {
-                      title: "System Report",
-                      description: "Sample system report",
-                    },
-                  ]}
-                />
-              </div>
-
-              <div className="section-heading incidents-heading">
-                <div>
-                  <h2>Recent Incidents</h2>
-                  <p>Latest detected infrastructure events</p>
-                </div>
-
-                <button
-                  className="view-all"
-                  onClick={() => setActivePage("Incidents")}
-                >
-                  View all incidents →
-                </button>
-              </div>
-
-              <div className="incident-card">
-                <div className="table-toolbar">
-                  <div className="table-title">
-                    <span className="table-live-dot"></span>
-                    Incident Activity
-                  </div>
-
-                  <input
-                    type="search"
-                    placeholder="Search incidents..."
-                    value={search}
-                    onChange={(event) => setSearch(event.target.value)}
-                  />
-                </div>
-
-                <div className="table-scroll">
-                  <table>
-                    <thead>
-                      <tr>
-                        <th>INCIDENT ID</th>
-                        <th>INCIDENT</th>
-                        <th>SERVICE</th>
-                        <th>SEVERITY</th>
-                        <th>STATUS</th>
-                        <th>TIME</th>
-                      </tr>
-                    </thead>
-
-                    <tbody>
-                      {visibleIncidents.map((incident) => (
-                        <tr key={incident.id}>
-                          <td className="incident-id">{incident.id}</td>
-                          <td className="incident-name">{incident.name}</td>
-                          <td>{incident.service}</td>
-                          <td>
-                            <span
-                              className={`severity ${incident.severity.toLowerCase()}`}
-                            >
-                              {incident.severity}
-                            </span>
-                          </td>
-                          <td>
-                            <span
-                              className={`incident-status ${incident.status.toLowerCase()}`}
-                            >
-                              {incident.status}
-                            </span>
-                          </td>
-                          <td className="incident-time">{incident.time}</td>
-                        </tr>
-                      ))}
-
-                      {visibleIncidents.length === 0 && (
-                        <tr>
-                          <td colSpan="6" className="no-results">
-                            No incidents found.
-                          </td>
-                        </tr>
-                      )}
-                    </tbody>
-                  </table>
-                </div>
-
-                <div className="table-footer">
-                  Showing {visibleIncidents.length} of{" "}
-                  {filteredIncidents.length} incidents
-                  <span>Demo monitoring data</span>
-                </div>
-              </div>
-
-              <footer className="footer">
-                <span>© 2026 RootIQ. All rights reserved.</span>
-                <span>System Monitoring Platform · v1.0.0</span>
-              </footer>
-            </>
-          )}
-        </section>
+          <footer className="app-footer"><span>© 2026 RootIQ · Intelligent Root Cause Analysis</span><span>Built for evidence-led investigation</span></footer>
+        </div>
       </main>
     </div>
   );
+}
+
+function FiInfoIcon() {
+  return <FiAlertCircle />;
 }
 
 export default Dashboard;

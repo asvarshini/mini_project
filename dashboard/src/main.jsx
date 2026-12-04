@@ -4,7 +4,5 @@ import Dashboard from "./App.jsx";
 import "./index.css";
 
 ReactDOM.createRoot(document.getElementById("root")).render(
-  <React.StrictMode>
-    <Dashboard />
-  </React.StrictMode>
+  <React.StrictMode><Dashboard /></React.StrictMode>
 );

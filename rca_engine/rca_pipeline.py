@@ -1,4 +1,4 @@
-
+﻿
 import sys
 from pathlib import Path
 
@@ -20,10 +20,8 @@ from preprocessing.preprocessor import (
 )
 from anomaly_detection.isolation_forest import AnomalyDetector
 from dependency_analysis.dependency_graph import DependencyAnalyzer
-from diagnosis import RCADiagnosis
-from explanation_engine import ExplanationEngine
-
-
+from rca_engine.diagnosis import RCADiagnosis
+from explanation_engine.explanation_engine import ExplanationEngine
 # -----------------------------------------
 # MAIN RCA PIPELINE
 # -----------------------------------------
@@ -169,3 +167,4 @@ def run_rca(telemetry_records, normal_baseline_records=None):
     diagnosis["ai_explanation"] = explanation_result
 
     return diagnosis
+

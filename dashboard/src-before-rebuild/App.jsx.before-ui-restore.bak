@@ -1,0 +1,852 @@
+import { useState } from "react";
+import axios from "axios";
+import "./App.css";
+
+import IncidentCard from "./components/IncidentCard";
+import MetricChart from "./components/MetricChart";
+import ServiceGraph from "./components/ServiceGraph";
+import EvidencePanel from "./components/EvidencePanel";
+
+const incidents = [
+  {
+    id: "INC-1024",
+    name: "High CPU Utilization",
+    service: "API Gateway",
+    severity: "Critical",
+    status: "Investigating",
+    time: "2 min ago",
+  },
+  {
+    id: "INC-1023",
+    name: "Unusual Memory Spike",
+    service: "Auth Service",
+    severity: "High",
+    status: "Monitoring",
+    time: "12 min ago",
+  },
+  {
+    id: "INC-1022",
+    name: "API Response Delay",
+    service: "Payment Service",
+    severity: "Medium",
+    status: "Resolved",
+    time: "35 min ago",
+  },
+  {
+    id: "INC-1021",
+    name: "Database Connection Warning",
+    service: "Database",
+    severity: "Low",
+    status: "Resolved",
+    time: "1 hr ago",
+  },
+  {
+    id: "INC-1020",
+    name: "Network Traffic Anomaly",
+    service: "Network",
+    severity: "High",
+    status: "Investigating",
+    time: "2 hrs ago",
+  },
+];
+
+const navItems = [
+  { name: "Overview", icon: "Ã¢â€”Â«" },
+  { name: "Incidents", icon: "Ã¢Å¡Â " },
+  { name: "Anomalies", icon: "Ã¢Å’Â" },
+  { name: "Services", icon: "Ã¢â€“Â¦" },
+  { name: "Analytics", icon: "Ã¢â€“Â¥" },
+];
+
+const cpuData = [35, 48, 40, 62, 51, 70, 56, 65, 48, 78, 61, 72];
+const memoryData = [42, 45, 43, 50, 48, 57, 53, 61, 58, 66, 62, 70];
+const latencyData = [25, 32, 28, 40, 35, 48, 38, 55, 43, 50, 42, 60];
+
+function Icon({ children }) {
+  return <span className="nav-icon">{children}</span>;
+}
+
+function MetricCard({ title, value, change, description, icon, color }) {
+  return (
+    <div className="metric-card">
+      <div className="metric-top">
+        <span className="metric-title">{title}</span>
+        <span className={`metric-icon ${color}`}>{icon}</span>
+      </div>
+
+      <div className="metric-value">{value}</div>
+
+      <div className="metric-bottom">
+        <span className="metric-change">{change}</span>
+        <span>{description}</span>
+      </div>
+    </div>
+  );
+}
+
+function AreaChart({ data, color, label, unit }) {
+  const points = data
+    .map((value, index) => {
+      const x = (index / (data.length - 1)) * 600;
+      const y = 150 - value * 1.35;
+      return `${x},${y}`;
+    })
+    .join(" ");
+
+  const areaPoints = `0,150 ${points} 600,150`;
+
+  return (
+    <div className="chart-container">
+      <svg
+        viewBox="0 0 600 170"
+        className="chart-svg"
+        preserveAspectRatio="none"
+        role="img"
+        aria-label={`${label} chart`}
+      >
+        {[30, 70, 110, 150].map((y) => (
+          <line
+            key={y}
+            x1="0"
+            y1={y}
+            x2="600"
+            y2={y}
+            stroke="#263348"
+            strokeDasharray="4 5"
+          />
+        ))}
+
+        <defs>
+          <linearGradient
+            id={`gradient-${label}`}
+            x1="0"
+            y1="0"
+            x2="0"
+            y2="1"
+          >
+            <stop offset="0%" stopColor={color} stopOpacity="0.3" />
+            <stop offset="100%" stopColor={color} stopOpacity="0" />
+          </linearGradient>
+        </defs>
+
+        <polygon
+          points={areaPoints}
+          fill={`url(#gradient-${label})`}
+        />
+
+        <polyline
+          points={points}
+          fill="none"
+          stroke={color}
+          strokeWidth="3"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+
+        {data.map((value, index) => {
+          const x = (index / (data.length - 1)) * 600;
+          const y = 150 - value * 1.35;
+
+          return (
+            <circle
+              key={index}
+              cx={x}
+              cy={y}
+              r="3"
+              fill={color}
+            />
+          );
+        })}
+      </svg>
+
+      <div className="chart-labels">
+        {["10 AM", "11 AM", "12 PM", "1 PM", "2 PM", "3 PM"].map(
+          (time) => <span key={time}>{time}</span>
+        )}
+      </div>
+
+      <div className="chart-unit">{unit}</div>
+    </div>
+  );
+}
+
+function Dashboard() {
+  const [activePage, setActivePage] = useState("Overview");
+  const [search, setSearch] = useState("");
+  const [period, setPeriod] = useState("Last 6 hours");
+  const [notificationOpen, setNotificationOpen] = useState(false);
+
+  const [rcaResult, setRcaResult] = useState(null);
+  const [rcaLoading, setRcaLoading] = useState(false);
+  const [rcaError, setRcaError] = useState("");
+
+  async function runRcaAnalysis() {
+    setRcaLoading(true);
+    setRcaError("");
+
+    try {
+      const response = await axios.post(
+        "/api/v1/rca/rootiq-incident-demo/analyze"
+      );
+      setRcaResult(response.data);
+    } catch (error) {
+      setRcaError(
+        error.response?.data?.detail || error.message || "RCA analysis failed."
+      );
+    } finally {
+      setRcaLoading(false);
+    }
+  }
+
+  const filteredIncidents = incidents.filter((incident) =>
+    `${incident.id} ${incident.name} ${incident.service} ${incident.severity}`
+      .toLowerCase()
+      .includes(search.toLowerCase())
+  );
+
+  const visibleIncidents =
+    activePage === "Incidents"
+      ? filteredIncidents
+      : filteredIncidents.slice(0, 5);
+
+  return (
+    <div className="app">
+      <aside className="sidebar">
+        <div className="brand">
+          <div className="brand-logo">R</div>
+          <div>
+            <h2>RootIQ</h2>
+            <span>INTELLIGENCE PLATFORM</span>
+          </div>
+        </div>
+
+        <div className="workspace">
+          <span className="workspace-dot"></span>
+          <div>
+            <strong>Production</strong>
+            <small>Workspace</small>
+          </div>
+          <span className="workspace-arrow">Ã¢Å’â€ž</span>
+        </div>
+
+        <div className="menu-label">MAIN MENU</div>
+
+        <nav className="navigation">
+          {navItems.map((item) => (
+            <button
+              key={item.name}
+              className={`nav-item ${
+                activePage === item.name ? "active" : ""
+              }`}
+              onClick={() => setActivePage(item.name)}
+            >
+              <Icon>{item.icon}</Icon>
+              <span>{item.name}</span>
+              {item.name === "Incidents" && (
+                <span className="nav-count">5</span>
+              )}
+            </button>
+          ))}
+        </nav>
+
+        <div className="menu-label tools-label">PREFERENCES</div>
+
+        <nav className="navigation">
+          <button
+            className={`nav-item ${
+              activePage === "Settings" ? "active" : ""
+            }`}
+            onClick={() => setActivePage("Settings")}
+          >
+            <Icon>Ã¢Å¡â„¢</Icon>
+            <span>Settings</span>
+          </button>
+
+          <button
+            className={`nav-item ${
+              activePage === "Help" ? "active" : ""
+            }`}
+            onClick={() => setActivePage("Help")}
+          >
+            <Icon>?</Icon>
+            <span>Help & Support</span>
+          </button>
+        </nav>
+
+        <div className="sidebar-bottom">
+          <div className="upgrade-card">
+            <div className="upgrade-icon">Ã¢Å“Â¦</div>
+            <strong>RootIQ Intelligence</strong>
+            <p>Monitor your infrastructure with smarter insights.</p>
+            <button onClick={() => setActivePage("Analytics")}>
+              Explore Analytics Ã¢â€ â€™
+            </button>
+          </div>
+
+          <div className="profile">
+            <div className="avatar">AD</div>
+            <div className="profile-info">
+              <strong>Admin User</strong>
+              <small>Administrator</small>
+            </div>
+            <span className="profile-menu">Ã¢â‚¬Â¢Ã¢â‚¬Â¢Ã¢â‚¬Â¢</span>
+          </div>
+        </div>
+      </aside>
+
+      <main className="main-content">
+        <header className="topbar">
+          <div className="breadcrumb">
+            <span>RootIQ</span>
+            <span className="breadcrumb-divider">/</span>
+            <strong>{activePage}</strong>
+          </div>
+
+          <div className="topbar-right">
+            <div className="system-status">
+              <span className="status-dot"></span>
+              All systems operational
+            </div>
+
+            <button
+              className="notification-button"
+              onClick={() => setNotificationOpen(!notificationOpen)}
+              aria-label="Toggle notifications"
+            >
+              Ã¢â„¢Â§
+              <span className="notification-dot"></span>
+            </button>
+
+            {notificationOpen && (
+              <div className="notification-panel">
+                <strong>Notifications</strong>
+                <p>You have 5 recent incidents to review.</p>
+                <button
+                  onClick={() => {
+                    setActivePage("Incidents");
+                    setNotificationOpen(false);
+                  }}
+                >
+                  View incidents
+                </button>
+              </div>
+            )}
+          </div>
+        </header>
+
+        <section className="page-content">
+          <div className="page-heading">
+            <div>
+              <div className="eyebrow">MONITORING CENTER</div>
+              <h1>
+                {activePage === "Overview" ? "System Overview" : activePage}
+              </h1>
+              <p>
+                Monitor your infrastructure health and detect issues in real
+                time.
+              </p>
+            </div>
+
+            <div className="heading-actions">
+              <select
+                value={period}
+                onChange={(event) => setPeriod(event.target.value)}
+              >
+                <option>Last 6 hours</option>
+                <option>Last 24 hours</option>
+                <option>Last 7 days</option>
+              </select>
+
+              <button
+                className="rca-run-button"
+                onClick={runRcaAnalysis}
+                disabled={rcaLoading}
+              >
+                {rcaLoading ? "Analyzing..." : "Run RCA Analysis"}
+              </button>
+              <button
+                className="refresh-button"
+                onClick={() => {
+                  setSearch("");
+                  setPeriod("Last 6 hours");
+                }}
+              >
+                Ã¢â€ Â» Refresh
+              </button>
+            </div>
+          </div>
+
+          {(rcaLoading || rcaError || rcaResult) && (
+            <section className="rca-panel">
+              <h2 style={{ marginTop: 0 }}>Root Cause Analysis</h2>
+
+              {rcaLoading && <p>Running analysis on the stored baseline and incident telemetry...</p>}
+
+              {rcaError && (
+                <p style={{ color: "#dc2626" }}>Analysis failed: {rcaError}</p>
+              )}
+
+              {rcaResult && (
+                <>
+                  <p><strong>Status:</strong> {rcaResult.status}</p>
+                  <p>{rcaResult.diagnosis?.summary}</p>
+
+                  <div style={{ display: "flex", flexWrap: "wrap", gap: "24px", margin: "18px 0" }}>
+                    <div><strong>{rcaResult.diagnosis?.pipeline_metadata?.input_records ?? 0}</strong><br />Incident records</div>
+                    <div><strong>{rcaResult.diagnosis?.pipeline_metadata?.baseline_records ?? 0}</strong><br />Baseline records</div>
+                    <div><strong>{rcaResult.diagnosis?.pipeline_metadata?.detected_anomalies ?? 0}</strong><br />Detected anomalies</div>
+                    <div><strong>{rcaResult.diagnosis?.pipeline_metadata?.dependency_services ?? 0}</strong><br />Services analyzed</div>
+                  </div>
+
+                  <h3>Root-cause candidates</h3>
+                  {(rcaResult.diagnosis?.probable_root_causes || []).map((candidate) => (
+                    <div key={candidate.service} style={{ padding: "12px", marginBottom: "10px", background: "#19263a", borderRadius: "8px" }}>
+                      <strong>#{candidate.rank} {candidate.service}</strong>
+                      <span> â€” Score: {candidate.score}</span>
+                      <p>{candidate.hypothesis}</p>
+                      <small>{candidate.uncertainty}</small>
+                    </div>
+                  ))}
+
+                  <h3>Recommendations</h3>
+                  {(rcaResult.diagnosis?.recommendations || []).map((item, index) => (
+                    <div key={index} style={{ padding: "10px 0", borderBottom: "1px solid #29384e" }}>
+                      <strong>{item.related_service} Â· {item.priority}</strong>
+                      <p>{item.action}</p>
+                      <small>{item.reason}</small>
+                    </div>
+                  ))}
+
+                  <p style={{ marginTop: "18px", fontSize: "13px", color: "#64748b" }}>
+                    {rcaResult.diagnosis?.confidence_note}
+                  </p>
+
+                  {rcaResult.diagnosis?.ai_explanation?.status !== "success" && (
+                    <p style={{ color: "#b45309", fontSize: "13px" }}>
+                      AI explanation is currently unavailable. The core RCA results above were still generated.
+                      {rcaResult.diagnosis?.ai_explanation?.message ? ` ${rcaResult.diagnosis?.ai_explanation.message}` : ""}
+                    </p>
+                  )}
+                </>
+              )}
+            </section>
+          )}
+          {activePage === "Settings" || activePage === "Help" ? (
+            <div className="empty-page">
+              <div className="empty-icon">
+                {activePage === "Settings" ? "Ã¢Å¡â„¢" : "?"}
+              </div>
+              <h2>{activePage}</h2>
+              <p>
+                {activePage === "Settings"
+                  ? "Workspace configuration and monitoring preferences."
+                  : "RootIQ support and documentation."}
+              </p>
+              <button onClick={() => setActivePage("Overview")}>
+                Return to Overview
+              </button>
+            </div>
+          ) : activePage === "Incidents" ? (
+            <div className="incident-card">
+              <div className="table-toolbar">
+                <div className="table-title">
+                  <span className="table-live-dot"></span>
+                  Incident Activity
+                </div>
+                <input
+                  type="search"
+                  placeholder="Search incidents..."
+                  value={search}
+                  onChange={(event) => setSearch(event.target.value)}
+                />
+              </div>
+
+              <div className="table-scroll">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>INCIDENT ID</th>
+                      <th>INCIDENT</th>
+                      <th>SERVICE</th>
+                      <th>SEVERITY</th>
+                      <th>STATUS</th>
+                      <th>TIME</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {visibleIncidents.map((incident) => (
+                      <tr key={incident.id}>
+                        <td className="incident-id">{incident.id}</td>
+                        <td className="incident-name">{incident.name}</td>
+                        <td>{incident.service}</td>
+                        <td>
+                          <span className={`severity ${incident.severity.toLowerCase()}`}>
+                            {incident.severity}
+                          </span>
+                        </td>
+                        <td>
+                          <span className={`incident-status ${incident.status.toLowerCase()}`}>
+                            {incident.status}
+                          </span>
+                        </td>
+                        <td className="incident-time">{incident.time}</td>
+                      </tr>
+                    ))}
+                    {visibleIncidents.length === 0 && (
+                      <tr>
+                        <td colSpan="6" className="no-results">No incidents found.</td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+              <div className="table-footer">
+                Showing {visibleIncidents.length} of {filteredIncidents.length} incidents
+                <span>Demo monitoring data</span>
+              </div>
+            </div>
+          ) : activePage === "Anomalies" ? (
+            <div className="page-data-section">
+              <div className="section-heading">
+                <div>
+                  <h2>Detected Anomalies</h2>
+                  <p>Findings returned by the RootIQ analysis engine</p>
+                </div>
+              </div>
+              {rcaResult?.diagnosis?.anomalies?.length ? (
+                <div className="page-data-grid">
+                  {rcaResult.diagnosis.anomalies.map((anomaly, index) => (
+                    <div className="page-data-card" key={index}>
+                      <h3>Anomaly {index + 1}</h3>
+                      <pre>{JSON.stringify(anomaly, null, 2)}</pre>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="empty-page">
+                  <h2>No RCA anomaly results yet</h2>
+                  <p>Run RCA Analysis to load anomaly findings from the backend.</p>
+                  <button onClick={runRcaAnalysis} disabled={rcaLoading}>
+                    {rcaLoading ? "Analyzing..." : "Run RCA Analysis"}
+                  </button>
+                </div>
+              )}
+            </div>
+          ) : activePage === "Services" ? (
+            <div className="page-data-section">
+              <div className="section-heading">
+                <div>
+                  <h2>Service Overview</h2>
+                  <p>Services identified in the RCA analysis</p>
+                </div>
+              </div>
+              {rcaResult?.diagnosis?.affected_services?.length ? (
+                <div className="page-data-grid">
+                  {rcaResult.diagnosis.affected_services.map((service, index) => (
+                    <div className="page-data-card service-data-card" key={index}>
+                      <span className="status-dot"></span>
+                      <h3>{typeof service === "string" ? service : service.service || `Service ${index + 1}`}</h3>
+                      <p>Included in the RCA affected-services list</p>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="empty-page">
+                  <h2>Service analysis not loaded</h2>
+                  <p>Run RCA Analysis to retrieve the affected services.</p>
+                  <button onClick={runRcaAnalysis} disabled={rcaLoading}>
+                    {rcaLoading ? "Analyzing..." : "Run RCA Analysis"}
+                  </button>
+                </div>
+              )}
+            </div>
+          ) : activePage === "Analytics" ? (
+            <div className="page-data-section">
+              <div className="section-heading">
+                <div>
+                  <h2>Performance Analytics</h2>
+                  <p>Illustrative dashboard metrics ? not live backend telemetry</p>
+                </div>
+                <span className="demo-label">DEMO DATA</span>
+              </div>
+              <div className="charts-grid">
+                <div className="chart-card">
+                  <div className="chart-header">
+                    <div><h3>CPU Usage</h3><p>Illustrative processor utilization</p></div>
+                  </div>
+                  <AreaChart data={cpuData} color="#9B83FF" label="cpu" unit="CPU utilization (%)" />
+                </div>
+                <div className="chart-card">
+                  <div className="chart-header">
+                    <div><h3>Memory Usage</h3><p>Illustrative RAM utilization</p></div>
+                  </div>
+                  <AreaChart data={memoryData} color="#42B9F4" label="memory" unit="Memory utilization (%)" />
+                </div>
+                <div className="chart-card full-chart">
+                  <div className="chart-header">
+                    <div><h3>API Latency</h3><p>Illustrative response time</p></div>
+                  </div>
+                  <AreaChart data={latencyData} color="#F6A45C" label="latency" unit="Response time (ms)" />
+                </div>
+              </div>
+            </div>
+          ) : (
+            <>
+              <div className="metrics-grid">
+                <MetricCard
+                  title="Total Incidents"
+                  value="128"
+                  change="+12.5%"
+                  description="vs previous period"
+                  icon="Ã¢Å¡Â "
+                  color="purple"
+                />
+
+                <MetricCard
+                  title="Detected Anomalies"
+                  value="34"
+                  change="+8.2%"
+                  description="vs previous period"
+                  icon="Ã¢Å’Â"
+                  color="orange"
+                />
+
+                <MetricCard
+                  title="Affected Services"
+                  value="06"
+                  change="-2.4%"
+                  description="vs previous period"
+                  icon="Ã¢â€“Â¦"
+                  color="blue"
+                />
+
+                <div className="metric-card health-card">
+                  <div className="metric-top">
+                    <span className="metric-title">System Health</span>
+                    <span className="metric-icon green">Ã¢â„¢Â¥</span>
+                  </div>
+                  <div className="health-value">98.5%</div>
+                  <div className="health-progress">
+                    <div className="health-progress-fill"></div>
+                  </div>
+                  <div className="health-caption">
+                    <span className="health-dot"></span>
+                    Excellent performance
+                  </div>
+                </div>
+              </div>
+
+              <div className="section-heading">
+                <div>
+                  <h2>Performance Metrics</h2>
+                  <p>Infrastructure performance over time</p>
+                </div>
+                <span className="live-indicator">
+                  <span className="status-dot"></span> LIVE DATA
+                </span>
+              </div>
+
+              <div className="charts-grid">
+                <div className="chart-card">
+                  <div className="chart-header">
+                    <div>
+                      <h3>CPU Usage</h3>
+                      <p>Processor utilization</p>
+                    </div>
+                    <span className="chart-icon purple">Ã¢â€“Â¥</span>
+                  </div>
+                  <div className="chart-stat">
+                    68.4% <span>+4.2%</span>
+                  </div>
+                  <AreaChart
+                    data={cpuData}
+                    color="#9B83FF"
+                    label="cpu"
+                    unit="CPU utilization (%)"
+                  />
+                </div>
+
+                <div className="chart-card">
+                  <div className="chart-header">
+                    <div>
+                      <h3>Memory Usage</h3>
+                      <p>RAM utilization</p>
+                    </div>
+                    <span className="chart-icon blue">Ã¢â€“Â¥</span>
+                  </div>
+                  <div className="chart-stat">
+                    72.8% <span>+2.1%</span>
+                  </div>
+                  <AreaChart
+                    data={memoryData}
+                    color="#42B9F4"
+                    label="memory"
+                    unit="Memory utilization (%)"
+                  />
+                </div>
+
+                <div className="chart-card full-chart">
+                  <div className="chart-header">
+                    <div>
+                      <h3>API Latency</h3>
+                      <p>Average response time</p>
+                    </div>
+                    <span className="chart-icon orange">Ã¢â€”Â·</span>
+                  </div>
+                  <div className="chart-stat">
+                    124 ms <span>+3.8%</span>
+                  </div>
+                  <AreaChart
+                    data={latencyData}
+                    color="#F6A45C"
+                    label="latency"
+                    unit="Response time (ms)"
+                  />
+                </div>
+              </div>
+
+              <div className="section-heading">
+                <div>
+                  <h2>RootIQ Components</h2>
+                  <p>Additional monitoring and investigation panels</p>
+                </div>
+              </div>
+
+              <div className="charts-grid">
+                <MetricChart
+                  title="System Performance"
+                  value="92"
+                  unit="%"
+                  data={[40, 60, 50, 80, 70, 90, 92]}
+                />
+
+                <ServiceGraph
+                  services={[
+                    { name: "API Server", status: "Online" },
+                    { name: "Database", status: "Online" },
+                    { name: "Network", status: "Warning" },
+                  ]}
+                />
+
+                <IncidentCard
+                  incident={{
+                    title: "Unusual Network Activity",
+                    description: "Suspicious traffic detected.",
+                    severity: "High",
+                    status: "Investigating",
+                  }}
+                />
+
+                <EvidencePanel
+                  evidence={[
+                    {
+                      title: "Network Log",
+                      description: "Sample network activity record",
+                    },
+                    {
+                      title: "System Report",
+                      description: "Sample system report",
+                    },
+                  ]}
+                />
+              </div>
+
+              <div className="section-heading incidents-heading">
+                <div>
+                  <h2>Recent Incidents</h2>
+                  <p>Latest detected infrastructure events</p>
+                </div>
+
+                <button
+                  className="view-all"
+                  onClick={() => setActivePage("Incidents")}
+                >
+                  View all incidents Ã¢â€ â€™
+                </button>
+              </div>
+
+              <div className="incident-card">
+                <div className="table-toolbar">
+                  <div className="table-title">
+                    <span className="table-live-dot"></span>
+                    Incident Activity
+                  </div>
+
+                  <input
+                    type="search"
+                    placeholder="Search incidents..."
+                    value={search}
+                    onChange={(event) => setSearch(event.target.value)}
+                  />
+                </div>
+
+                <div className="table-scroll">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>INCIDENT ID</th>
+                        <th>INCIDENT</th>
+                        <th>SERVICE</th>
+                        <th>SEVERITY</th>
+                        <th>STATUS</th>
+                        <th>TIME</th>
+                      </tr>
+                    </thead>
+
+                    <tbody>
+                      {visibleIncidents.map((incident) => (
+                        <tr key={incident.id}>
+                          <td className="incident-id">{incident.id}</td>
+                          <td className="incident-name">{incident.name}</td>
+                          <td>{incident.service}</td>
+                          <td>
+                            <span
+                              className={`severity ${incident.severity.toLowerCase()}`}
+                            >
+                              {incident.severity}
+                            </span>
+                          </td>
+                          <td>
+                            <span
+                              className={`incident-status ${incident.status.toLowerCase()}`}
+                            >
+                              {incident.status}
+                            </span>
+                          </td>
+                          <td className="incident-time">{incident.time}</td>
+                        </tr>
+                      ))}
+
+                      {visibleIncidents.length === 0 && (
+                        <tr>
+                          <td colSpan="6" className="no-results">
+                            No incidents found.
+                          </td>
+                        </tr>
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+
+                <div className="table-footer">
+                  Showing {visibleIncidents.length} of{" "}
+                  {filteredIncidents.length} incidents
+                  <span>Demo monitoring data</span>
+                </div>
+              </div>
+
+              <footer className="footer">
+                <span>Ã‚Â© 2026 RootIQ. All rights reserved.</span>
+                <span>System Monitoring Platform Ã‚Â· v1.0.0</span>
+              </footer>
+            </>
+          )}
+        </section>
+      </main>
+    </div>
+  );
+}
+
+export default Dashboard;
+
+

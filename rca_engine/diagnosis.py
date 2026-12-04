@@ -1,8 +1,8 @@
-
-from evidence_collector import EvidenceCollector
-from temporal_analysis import TemporalAnalyzer
-from root_cause_ranker import RootCauseRanker
-from recommendation_engine import RecommendationEngine
+﻿
+from .evidence_collector import EvidenceCollector
+from .temporal_analysis import TemporalAnalyzer
+from .root_cause_ranker import RootCauseRanker
+from .recommendation_engine import RecommendationEngine
 
 
 class RCADiagnosis:
@@ -135,3 +135,4 @@ class RCADiagnosis:
                 "probabilities. Correlation does not establish causation."
             )
         }
+
