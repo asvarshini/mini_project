@@ -24,3 +24,5 @@ dist/
 build/
 .vscode/
 .idea/
+# Generated RCA test output
+rca_engine/rca_result.json
