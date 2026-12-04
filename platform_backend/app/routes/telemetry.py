@@ -1,4 +1,6 @@
 
+from typing import Literal
+
 from fastapi import APIRouter, HTTPException
 
 from app.schemas.telemetry import TelemetryRecord
@@ -12,7 +14,10 @@ router = APIRouter(tags=["telemetry"])
 
 
 @router.post("/telemetry")
-def ingest_telemetry(payload: TelemetryRecord):
+def ingest_telemetry(
+    payload: TelemetryRecord,
+    dataset_type: Literal["baseline", "incident", "unclassified"] = "unclassified"
+):
     app_id = payload.application_id
 
     applications = get_applications()
@@ -28,11 +33,12 @@ def ingest_telemetry(payload: TelemetryRecord):
         )
 
     record = payload.model_dump(mode="json")
-    save_telemetry(record)
+    save_telemetry(record, dataset_type)
 
     return {
         "accepted": True,
         "application_id": app_id,
+        "dataset_type": dataset_type,
         "message": "Telemetry saved successfully"
     }
 
