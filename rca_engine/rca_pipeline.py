@@ -13,14 +13,13 @@ sys.path.insert(0, str(PROJECT_ROOT / "preprocessing"))
 sys.path.insert(0, str(PROJECT_ROOT / "anomaly_detection"))
 sys.path.insert(0, str(PROJECT_ROOT / "dependency_analysis"))
 
-from preprocessor import (
+from preprocessing.preprocessor import (
     validate_telemetry,
     aggregate_metrics,
     extract_features
 )
-
-from isolation_forest import AnomalyDetector
-from dependency_graph import DependencyAnalyzer
+from anomaly_detection.isolation_forest import AnomalyDetector
+from dependency_analysis.dependency_graph import DependencyAnalyzer
 from diagnosis import RCADiagnosis
 from explanation_engine import ExplanationEngine
 
