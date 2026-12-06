@@ -1,5 +1,11 @@
 
+from pathlib import Path
+
 from fastapi import FastAPI
+from dotenv import load_dotenv
+
+# Load backend environment variables before importing routes
+load_dotenv(Path(__file__).resolve().parents[1] / ".env")
 
 from app.routes.applications import router as applications_router
 from app.routes.telemetry import router as telemetry_router

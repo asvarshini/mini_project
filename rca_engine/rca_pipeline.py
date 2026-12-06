@@ -163,7 +163,7 @@ def run_rca(telemetry_records, normal_baseline_records=None):
     explanation_engine = ExplanationEngine()
 
     explanation_result = explanation_engine.explain(diagnosis)
-
+    diagnosis["dependency_graph"] = dependency_analyzer.get_graph_details()
     diagnosis["ai_explanation"] = explanation_result
 
     return diagnosis
