@@ -159,10 +159,10 @@ RootIQ currently includes two synthetic telemetry demonstration scenarios.
 
 ### Abnormal Scenario
 
-- 250 baseline telemetry records.
-- 154 incident-period telemetry records.
+- 275 baseline telemetry records.
+- 482 total registered records in the incident scenario.
 - Five services represented in the dataset.
-- 69 anomalous observations identified in the demonstrated analysis.
+- 87 anomalous observations identified in the demonstrated analysis.
 - SerpAPI ranked as the highest probable root-cause candidate in that analysis.
 
 The RCA results include anomaly evidence, service rankings, recommendations, and an AI-generated explanation.
@@ -183,34 +183,105 @@ The RootIQ dashboard provides the following views:
 ## 9. Project Structure
 
 ```text
-intelligent-rca-starter/
+rootlq/
+│
+├── anomaly_detection/
+│   ├── isolation_forest.py
+│   ├── test_anomaly.py
+│   └── README.md
 │
 ├── dashboard/
-│   └── src/
-│       ├── App.jsx
-│       └── App.css
+│   ├── src/
+│   │   ├── components/
+│   │   │   ├── EvidencePanel.jsx
+│   │   │   ├── IncidentCard.jsx
+│   │   │   ├── MetricChart.jsx
+│   │   │   └── ServiceGraph.jsx
+│   │   ├── App.css
+│   │   ├── App.jsx
+│   │   ├── index.css
+│   │   └── main.jsx
+│   │
+│   ├── index.html
+│   ├── package.json
+│   ├── package-lock.json
+│   └── vite.config.js
+│
+├── dependency_analysis/
+│   ├── dependency_graph.py
+│   ├── test_dependency_graph.py
+│   └── README.md
+│
+├── documentation/
+│   └── MEMBER_2_RCA_ENGINE.md
+│
+├── evaluation/
+│   ├── evaluate_anomalies.py
+│   ├── test_controlled_scenarios.py
+│   ├── test_rca_ranking.py
+│   └── README.md
+│
+├── explanation_engine/
+│   ├── explanation_engine.py
+│   ├── test_explanation_engine.py
+│   ├── __init__.py
+│   └── README.md
+│
+├── integrations/
+│   ├── otel_collector/
+│   │   └── otel-collector-config.yaml
+│   └── saferoute/
+│       └── README.md
 │
 ├── platform_backend/
 │   ├── app/
-│   │   ├── main.py
 │   │   ├── routes/
+│   │   │   ├── applications.py
+│   │   │   ├── rca.py
 │   │   │   ├── telemetry.py
-│   │   │   └── rca.py
-│   │   └── services/
-│   │       └── database.py
-│   └── sample_data/
+│   │   │   ├── uploads.py
+│   │   │   └── __init__.py
+│   │   │
+│   │   ├── schemas/
+│   │   │   ├── application.py
+│   │   │   ├── telemetry.py
+│   │   │   └── __init__.py
+│   │   │
+│   │   ├── services/
+│   │   │   ├── database.py
+│   │   │   ├── memory_store.py
+│   │   │   └── __init__.py
+│   │   │
+│   │   ├── main.py
+│   │   └── __init__.py
+│   │
+│   ├── sample_data/
+│   │   ├── saferoute_abnormal_telemetry.json
+│   │   ├── saferoute_normal_telemetry.json
+│   │   └── rootiq_sample_data.zip
+│   │
+│   └── requirements.txt
+│
+├── preprocessing/
+│   ├── preprocessor.py
+│   ├── test_preprocessor.py
+│   └── README.md
 │
 ├── rca_engine/
-├── anomaly_detection/
-├── dependency_analysis/
-├── preprocessing/
-├── explanation_engine/
-├── integrations/
-├── evaluation/
-├── tests/
-├── documentation/
+│   ├── diagnosis.py
+│   ├── evidence_collector.py
+│   ├── rca_pipeline.py
+│   ├── recommendation_engine.py
+│   ├── root_cause_ranker.py
+│   ├── temporal_analysis.py
+│   ├── test_rca_engine.py
+│   └── README.md
 │
-└── README.md
+├── tests/
+│   └── README.md
+│
+├── README.md
+└── RootIQ_Team_Handoff_README.md
 ```
 
 ## 10. Running the Project Locally
@@ -231,6 +302,8 @@ cd rootlq
 
 ```powershell
 cd platform_backend
+
+python -m venv .venv
 
 .\.venv\Scripts\Activate.ps1
 
