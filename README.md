@@ -217,9 +217,15 @@ intelligent-rca-starter/
 
 ### Prerequisites
 
-- Python
+- Python 3.10+
 - Node.js and npm
 - Git
+
+### Clone the Repository
+```powershell
+git clone https://github.com/RootIQ-team/rootlq.git
+cd rootlq
+```
 
 ### Start the Backend
 
@@ -227,6 +233,8 @@ intelligent-rca-starter/
 cd platform_backend
 
 .\.venv\Scripts\Activate.ps1
+
+pip install -r requirements.txt
 
 uvicorn app.main:app --reload --port 8010
 ```
