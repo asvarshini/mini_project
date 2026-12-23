@@ -26,3 +26,4 @@ build/
 .idea/
 # Generated RCA test output
 rca_engine/rca_result.json
+platform_backend.zip

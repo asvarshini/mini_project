@@ -1,13 +1,13 @@
-
 from typing import Literal
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Query
 
 from app.schemas.telemetry import TelemetryRecord
 from app.services.database import (
-    get_applications,
+    application_exists,
     save_telemetry,
     get_telemetry,
+    count_telemetry,
 )
 
 router = APIRouter(tags=["telemetry"])
@@ -16,51 +16,59 @@ router = APIRouter(tags=["telemetry"])
 @router.post("/telemetry")
 def ingest_telemetry(
     payload: TelemetryRecord,
-    dataset_type: Literal["baseline", "incident", "unclassified"] = "unclassified"
+    dataset_type: Literal["baseline", "incident", "unclassified"] = "unclassified",
 ):
     app_id = payload.application_id
 
-    applications = get_applications()
-    registered_ids = {
-        application["application_id"]
-        for application in applications
-    }
-
-    if app_id not in registered_ids:
+    if not application_exists(app_id):
         raise HTTPException(
             status_code=404,
-            detail="Register the application first"
+            detail="Register the application first",
         )
 
     record = payload.model_dump(mode="json")
-    save_telemetry(record, dataset_type)
+    result = save_telemetry(record, dataset_type)
 
     return {
         "accepted": True,
+        "duplicate": result["duplicate"],
+        "inserted": result["inserted"],
         "application_id": app_id,
         "dataset_type": dataset_type,
-        "message": "Telemetry saved successfully"
+        "message": (
+            "Duplicate telemetry skipped"
+            if result["duplicate"]
+            else "Telemetry saved successfully"
+        ),
     }
 
 
 @router.get("/telemetry/{application_id}")
-def retrieve_telemetry(application_id: str):
-    applications = get_applications()
-    registered_ids = {
-        application["application_id"]
-        for application in applications
-    }
+def retrieve_telemetry(
+    application_id: str,
+    limit: int | None = Query(default=None, ge=1, le=5000),
+    offset: int = Query(default=0, ge=0),
+):
+    if not application_exists(application_id):
+        raise HTTPException(status_code=404, detail="Application not found")
 
-    if application_id not in registered_ids:
-        raise HTTPException(
-            status_code=404,
-            detail="Application not found"
-        )
+    if limit is None:
+        records = get_telemetry(application_id)
+        total = len(records)
+    else:
+        records = get_telemetry(application_id, limit=limit, offset=offset)
+        total = count_telemetry(application_id)
 
-    records = get_telemetry(application_id)
-
-    return {
+    response = {
         "application_id": application_id,
         "records": records,
-        "total_records": len(records)
+        "total_records": total,
     }
+    if limit is not None:
+        response["pagination"] = {
+            "limit": limit,
+            "offset": offset,
+            "returned": len(records),
+            "total": total,
+        }
+    return response

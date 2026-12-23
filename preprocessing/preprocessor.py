@@ -98,14 +98,27 @@ def aggregate_metrics(metrics, window="1min"):
     if metrics.empty:
         return pd.DataFrame()
 
+    indexed = metrics.set_index("timestamp")
+    value_grouped = indexed.groupby(["application_id", "service", "name"])["value"]
+
     aggregated = (
-        metrics
-        .set_index("timestamp")
-        .groupby(["application_id", "service", "name"])["value"]
+        value_grouped
         .resample(window)
         .agg(["mean", "min", "max", "std", "count"])
-        .reset_index()
     )
+
+    # Preserve a representative trace ID for each window so trace correlation
+    # analysis can relate the aggregated observation back to a request.
+    if "trace_id" in indexed.columns:
+        trace_series = (
+            indexed.groupby(["application_id", "service", "name"])["trace_id"]
+            .resample(window)
+            .first()
+        )
+        if trace_series.index.equals(aggregated.index):
+            aggregated["trace_id"] = trace_series
+
+    aggregated = aggregated.reset_index()
 
     # Remove empty time windows
     aggregated = aggregated[aggregated["count"] > 0].copy()
@@ -148,14 +161,16 @@ def extract_features(aggregated_metrics):
         "minute"
     ]
 
-    return features[
-        [
-            "application_id",
-            "service",
-            "name",
-            "timestamp"
-        ] + feature_columns
+    base_columns = [
+        "application_id",
+        "service",
+        "name",
+        "timestamp",
     ]
+    if "trace_id" in features.columns:
+        base_columns.append("trace_id")
+
+    return features[base_columns + feature_columns]
 
 
 # --------------------------------------------------

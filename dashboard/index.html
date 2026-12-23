@@ -1,11 +1,25 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#080d18" />
+    <meta name="theme-color" content="#F5F0E8" />
     <meta name="description" content="RootIQ intelligent root cause analysis dashboard" />
     <title>RootIQ | Intelligent RCA Platform</title>
+    <script>
+      try {
+        var savedTheme = window.localStorage.getItem("rootiq.theme");
+        if (savedTheme === "light" || savedTheme === "dark") {
+          document.documentElement.dataset.theme = savedTheme;
+          document.querySelector('meta[name="theme-color"]').setAttribute(
+            "content",
+            savedTheme === "dark" ? "#211F1C" : "#F5F0E8"
+          );
+        }
+      } catch (error) {
+        /* Keep the warm light default when storage is unavailable. */
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>
